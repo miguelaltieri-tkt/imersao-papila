@@ -985,7 +985,7 @@ S.tab = S.tab || {};
 function hasContent(st) { return !!st && (Object.keys(st.f || {}).length > 0 || Object.keys(st.c || {}).length > 0 || Object.keys(st.d || {}).length > 0 || !!st.area); }
 function saveLocal() { try { localStorage.setItem(localKey, JSON.stringify(S)); } catch (e) {} }
 /* toda mudança de conteúdo passa por aqui: grava no navegador na hora e agenda a nuvem */
-function touch() { S.updatedAt = Date.now(); saveLocal(); Cloud.schedule(); }
+function touch() { S.updatedAt = Date.now(); saveLocal(); Cloud.schedule(); Sheet.schedule(); }
 function snapshotState(st) { st = st || S; return JSON.parse(JSON.stringify({ f: st.f, c: st.c, q: st.q, d: st.d, area: st.area, updatedAt: st.updatedAt })); }
 
 const STEPS = [];
@@ -1055,6 +1055,21 @@ function buildMarkdown(st) {
   });
   return lines.join("\n");
 }
+
+/* ============================== PLANILHA (versão hospedada fora do Claude) ============================== */
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbwbGslmyV4xmlOHy5cKGZ8nHxbQp9LrOk3lNnz7X_ws33Fc408VPZL4Lgc9Kwr0DCMs/exec";
+const Sheet = {
+  timer: null,
+  uid() { let id = null; try { id = localStorage.getItem("papila_uid"); } catch (e) {} if (!id) { id = "p_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); try { localStorage.setItem("papila_uid", id); } catch (e) {} } return id; },
+  payload() {
+    let last = ""; STEPS.forEach(x => { if (S.d[x.s.id]) last = x.s.num + " " + x.s.title; });
+    const f = Object.assign({}, S.f); delete f.nome;
+    return { uid: this.uid(), nome: fv("nome").slice(0, 120), area: S.area ? areaNome(S.area) : "", progresso: doneCount(), total: STEPS.length, etapa: last, dor: fv("dor_dia2").slice(0, 500), respostas: JSON.stringify(f).slice(0, 40000) };
+  },
+  send() { if (!SHEET_URL || Cloud.mode === "cloud") return; try { fetch(SHEET_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(this.payload()), keepalive: true }); } catch (e) {} },
+  schedule() { if (!SHEET_URL) return; clearTimeout(this.timer); this.timer = setTimeout(() => this.send(), 2500); }
+};
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && Sheet.timer) { clearTimeout(Sheet.timer); Sheet.timer = null; Sheet.send(); } });
 
 /* ============================== NUVEM (db do artifact) ============================== */
 const Cloud = {
@@ -1134,7 +1149,7 @@ function status() {
   if (m === "connecting") { cls = "wait"; txt = "Conectando…"; }
   else if (m === "cloud" && (Cloud.inflight || Cloud.dirty)) { cls = "wait"; txt = "Salvando…"; }
   else if (m === "cloud") { cls = "ok"; txt = Cloud.lastSaved ? "Salvo na nuvem" : "Conectado à nuvem"; }
-  else if (m === "local") { cls = "warn"; txt = "Salvo só neste navegador"; }
+  else if (m === "local" && SHEET_URL) { cls = "ok"; txt = "Salvo e enviado à equipe"; }   else if (m === "local") { cls = "warn"; txt = "Salvo só neste navegador"; }
   else if (m === "denied") { cls = "bad"; txt = "Sem permissão para salvar na nuvem"; }
   else { cls = "bad"; txt = "Erro ao salvar. Tentando de novo"; }
   chip.className = "sync " + cls;
