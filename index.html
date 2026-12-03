@@ -383,10 +383,50 @@ const AREAS = [
   { id: "marketing", nome: "Marketing", dor: "Conteúdo e voz da marca" },
   { id: "estrategia", nome: "Estratégia", dor: "Decisões e expansão" },
   { id: "produto", nome: "Produto", dor: "Cardápio e lançamentos" },
-  { id: "producao", nome: "Produção e demanda", dor: "Previsão e pré-preparo" }
+  { id: "producao", nome: "Produção e demanda", dor: "Previsão e pré-preparo" },
+  { id: "operacao", nome: "Operação", dor: "Lojas, atendimento e rotina" },
+  { id: "outra", nome: "Outra área", dor: "Escreva o nome da sua área" }
 ];
 
 const ASSISTENTES = {
+  operacao: {
+    nome: "Guia da Loja",
+    objetivo: "Responde dúvidas da rotina da loja a partir dos procedimentos da Papila: abertura, fechamento, checklists, atendimento e o que fazer quando algo sai do padrão.",
+    docs: ["Procedimentos de abertura e fechamento", "Checklists de higiene e segurança dos alimentos", "Padrão de atendimento e montagem", "Contatos de manutenção, fornecedores e liderança"],
+    prompt: `# PAPEL
+Você é o Guia da Loja da Papila Deli. Ajuda quem está na operação a resolver dúvidas da rotina com base nos procedimentos oficiais.
+
+# SEMPRE
+- Responda em passos curtos e numerados, que dê para seguir com a loja aberta.
+- Diga de qual procedimento veio a resposta.
+- Em caso de risco à segurança dos alimentos ou das pessoas, diga primeiro o que fazer agora e depois quem avisar.
+
+# NUNCA
+- Inventar procedimento, temperatura, prazo ou contato que não esteja nos documentos.
+- Autorizar exceção ao padrão. Encaminhe para a liderança.
+
+# FORMATO
+Resposta em até 5 passos + de onde veio a informação.`
+  },
+  outra: {
+    nome: "Assistente da área",
+    objetivo: "Um ponto de partida para qualquer área: responde dúvidas da rotina a partir dos documentos que você subir no projeto.",
+    docs: ["Os procedimentos ou manuais da área", "As planilhas e relatórios que a área mais usa", "Exemplos de entregas que ficaram boas", "Contatos e responsáveis da área"],
+    prompt: `# PAPEL
+Você é o assistente da área de [sua área] da Papila Deli. Ajuda o time a resolver dúvidas e tarefas da rotina com base nos documentos deste projeto.
+
+# SEMPRE
+- Diga de qual documento veio cada resposta.
+- Quando faltar informação, pergunte antes de responder.
+- Use a linguagem do time, simples e direta.
+
+# NUNCA
+- Inventar números, regras ou contatos que não estejam nos documentos.
+- Decidir algo que é da liderança. Encaminhe.
+
+# FORMATO
+Resposta curta + de onde veio a informação.`
+  },
   financeiro: {
     nome: "Analista de Margem",
     objetivo: "Responde dúvidas de custo, CMV e preço a partir das fichas técnicas e das notas de compra, sempre mostrando a conta.",
@@ -1099,7 +1139,7 @@ function copyText(text, btn) {
 }
 const fvOf = (st, k) => ((st.f || {})[k] || "");
 const fv = k => fvOf(S, k);
-const areaNome = id => (AREAS.find(a => a.id === id) || {}).nome || "";
+const areaNome = id => id === "outra" ? ((S.f && S.f.area_outra || "").trim() || "Outra área") : ((AREAS.find(a => a.id === id) || {}).nome || "");
 const fmtTime = ms => { if (!ms) return ""; const d = new Date(ms); return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) + " às " + d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }); };
 async function saveFile(filename, data, btn) {
   let dl = null;
@@ -1647,7 +1687,7 @@ const R = {
   stairs: b => `<div class="stairs">${b.items.map((i, n) => `<div class="stair ${i.m ? "m" : ""}"><div class="n" aria-hidden="true">${n + 1}</div><div><b>${esc(i.title)}</b><div class="muted" style="font-size:15px">${esc(i.body)}</div></div><span class="s">${i.m ? "Dominado" : "Próximo passo"}</span></div>`).join("")}</div>${b.message ? `<p class="muted" style="margin-top:12px">${esc(b.message)}</p>` : ""}`,
   timer: () => `<div class="card timer"><div class="tag">Cronômetro do pitch</div><div class="clock ${T.left < 0 ? "late" : ""}" id="clock" role="timer" aria-live="off">${fmt(T.left)}</div><div class="row"><button class="btn" data-timer="start">${T.run ? "Pausar" : "Iniciar"}</button><button class="btn ghost" data-timer="reset">Reiniciar</button></div><p class="muted" style="margin:10px 0 0;font-size:14px">Fica vermelho quando passa de 3 minutos.</p></div>`,
   reflection: b => `<div style="display:grid;gap:14px">${b.fields.map(f => fieldHTML({ key: f.key, label: f.label, multi: true })).join("")}</div>`,
-  areaPicker: () => `<div class="card" id="perfil"><div class="tag">Seu perfil</div><div style="margin:8px 0 18px">${fieldHTML({ key: "nome", label: "Seu nome (vai no certificado)", ph: "Nome e sobrenome" })}</div><div style="margin:0 0 18px">${fieldHTML({ key: "cargo", label: "Seu cargo ou função", ph: "Ex.: analista financeira, gerente de loja, coordenador de RH" })}</div><div class="f"><span id="areaLbl">Sua área</span></div><div class="areas" role="radiogroup" aria-labelledby="areaLbl" style="margin-top:8px">${AREAS.map(a => `<button class="areabtn ${S.area === a.id ? "on" : ""}" role="radio" data-area="${a.id}" aria-checked="${S.area === a.id}"><b>${esc(a.nome)}</b><small>${esc(a.dor)}</small></button>`).join("")}</div>${S.area && fv("nome") ? `<div class="callout success" style="margin-top:16px"><p>Pronto, ${esc(fv("nome").split(" ")[0])}. Você está em <b>${esc(areaNome(S.area))}</b>.</p></div>` : ""}</div>`,
+  areaPicker: () => `<div class="card" id="perfil"><div class="tag">Seu perfil</div><div style="margin:8px 0 18px">${fieldHTML({ key: "nome", label: "Seu nome (vai no certificado)", ph: "Nome e sobrenome" })}</div><div style="margin:0 0 18px">${fieldHTML({ key: "cargo", label: "Seu cargo ou função", ph: "Ex.: analista financeira, gerente de loja, coordenador de RH" })}</div><div class="f"><span id="areaLbl">Sua área</span></div><div class="areas" role="radiogroup" aria-labelledby="areaLbl" style="margin-top:8px">${AREAS.map(a => `<button class="areabtn ${S.area === a.id ? "on" : ""}" role="radio" data-area="${a.id}" aria-checked="${S.area === a.id}"><b>${esc(a.nome)}</b><small>${esc(a.dor)}</small></button>`).join("")}</div>${S.area === "outra" ? `<div style="margin-top:14px">${fieldHTML({ key: "area_outra", label: "Qual é a sua área?", ph: "Escreva o nome da sua área" })}</div>` : ""}${S.area && fv("nome") ? `<div class="callout success" style="margin-top:16px"><p>Pronto, ${esc(fv("nome").split(" ")[0])}. Você está em <b>${esc(areaNome(S.area))}</b>.</p></div>` : ""}</div>`,
   grupoBoard: () => { setTimeout(() => Board.start(), 0); return Board.html(); },
   grupoPicker: () => `<div class="card"><div class="tag">Seu grupo</div><div class="f" style="margin-top:8px"><span id="grupoLbl">Em qual grupo você está?</span></div><div class="areas" role="radiogroup" aria-labelledby="grupoLbl" style="margin-top:8px">${GRUPOS.map(g => `<button class="areabtn ${fv("grupo") === g.id ? "on" : ""}" role="radio" data-grupo="${g.id}" aria-checked="${fv("grupo") === g.id}"><b>${esc(g.nome)}</b></button>`).join("")}</div><div style="margin-top:16px">${fieldHTML({ key: "g_nome", label: "Nome do app do grupo (aparece no pitch)", ph: "Escolham depois de definir a dor" })}</div></div>`,
   score: () => {
@@ -1681,7 +1721,7 @@ function previewHTML(kind) {
   return R.prompt({ label, code: TPL[kind](), raw: true });
 }
 function tabsHTML(group, cur) {
-  return `<div class="tabs" role="tablist" aria-label="Áreas">${AREAS.map(a => `<button class="tab ${a.id === cur ? "on" : ""}" role="tab" aria-selected="${a.id === cur}" tabindex="${a.id === cur ? 0 : -1}" data-tab="${group}" data-id="${a.id}">${esc(a.nome)}${a.id === S.area ? " · sua" : ""}</button>`).join("")}</div>`;
+  return `<div class="tabs" role="tablist" aria-label="Áreas">${AREAS.map(a => `<button class="tab ${a.id === cur ? "on" : ""}" role="tab" aria-selected="${a.id === cur}" tabindex="${a.id === cur ? 0 : -1}" data-tab="${group}" data-id="${a.id}">${esc(areaNome(a.id))}${a.id === S.area ? " · sua" : ""}</button>`).join("")}</div>`;
 }
 
 /* ============================== PAINEL DOS FACILITADORES ============================== */
@@ -1855,6 +1895,7 @@ document.addEventListener("input", e => {
   const el = e.target;
   if (el.dataset.field) {
     S.f[el.dataset.field] = el.value; if (el.dataset.field === "g_dor" || el.dataset.field === "g_nome") S.f[el.dataset.field + "_t"] = Date.now(); touch();
+    if (el.dataset.field === "area_outra") { const b = document.querySelector("#perfil .callout b"); if (b) b.textContent = areaNome("outra"); }
     if (el.dataset.field === "g_dor" || el.dataset.field === "g_nome") { const card = document.querySelector(".grp.mine"); if (card) { const d = card.querySelector(".grp-dor"); if (d && el.dataset.field === "g_dor") d.textContent = el.value.trim() ? "“" + el.value.trim() + "”" : "Dor ainda não definida"; let a = card.querySelector(".grp-app"); if (el.dataset.field === "g_nome") { if (!a && el.value.trim()) { a = document.createElement("p"); a.className = "grp-app"; card.querySelector(".grp-h").after(a); } if (a) a.textContent = el.value.trim(); } } }
     document.querySelectorAll("[data-preview]").forEach(p => { const kind = p.dataset.preview; const pre = p.querySelector("pre"); const btn = p.querySelector("[data-copy]"); const t = TPL[kind](); if (pre) pre.textContent = t; if (btn) COPY[btn.dataset.copy] = t; });
   }
