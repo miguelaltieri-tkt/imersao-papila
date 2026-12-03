@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#D40000">
+<title>Votação da banca · Imersão Papila Deli</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@600;700;800&family=Geist:wght@400;500;600&display=swap">
+<style>
+  :root { --red: #D40000; --ink: #16171B; --paper: #F2F1EB; --card: #FBFAF6; --line: #D9D6CA; --muted: #5E6270; --ok: #1F7A4D; --oksoft: #DFF1E7; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.45 "Geist", Inter, Arial, sans-serif; }
+  h1, h2, h3, .n { font-family: "Rubik", Arial, sans-serif; }
+  header { background: var(--red); color: #FBFAF6; padding: 14px 18px calc(14px); position: sticky; top: 0; z-index: 5; }
+  header b { font-family: "Rubik"; font-size: 18px; display: block; }
+  header small { opacity: .9; }
+  main { max-width: 560px; margin: 0 auto; padding: 16px 14px 90px; }
+  .card { background: var(--card); border: 1.5px solid var(--line); border-radius: 18px; padding: 16px; margin-bottom: 14px; }
+  label.f { display: grid; gap: 6px; font-weight: 600; }
+  input[type=text] { font: 17px "Geist", sans-serif; padding: 13px 14px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; width: 100%; }
+  .btn { font: 600 17px "Geist", sans-serif; border: 0; background: var(--red); color: #FBFAF6; padding: 14px 18px; border-radius: 14px; cursor: pointer; width: 100%; }
+  .btn.ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--line); }
+  button:focus-visible, input:focus-visible { outline: 3px solid #2B6CB0; outline-offset: 2px; }
+  .muted { color: var(--muted); }
+  .gh { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+  .gh h2 { margin: 0; font-size: 20px; }
+  .gh .st { font-size: 13px; font-weight: 600; white-space: nowrap; color: var(--muted); }
+  .g.done { border-color: var(--ok); }
+  .g.done .gh .st { color: var(--ok); }
+  .dor { margin: 4px 0 12px; color: var(--muted); font-size: 14.5px; }
+  fieldset { border: 0; padding: 0; margin: 0 0 14px; }
+  legend { font-weight: 700; padding: 0; margin-bottom: 2px; }
+  .hint { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 8px; }
+  .scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .scale input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .scale label { display: grid; place-items: center; height: 48px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; font: 700 18px "Rubik", sans-serif; cursor: pointer; user-select: none; }
+  .scale input:checked + label { background: var(--ink); color: #FBFAF6; border-color: var(--ink); }
+  .scale input:focus-visible + label { outline: 3px solid #2B6CB0; outline-offset: 2px; }
+  .msg { font-size: 14px; margin: 6px 0 0; min-height: 20px; }
+  .msg.ok { color: var(--ok); } .msg.err { color: var(--red); }
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1.5px solid var(--line); padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); display: flex; gap: 10px; align-items: center; justify-content: space-between; font-size: 14px; }
+  .bar[hidden] { display: none; }
+  .bar b { font-family: "Rubik"; }
+  .linkbtn { background: none; border: 0; color: var(--red); font: 600 14px "Geist", sans-serif; text-decoration: underline; cursor: pointer; padding: 6px 0; }
+  .rk { display: grid; grid-template-columns: 40px 1fr auto; gap: 10px; align-items: center; }
+  .rk .p { font-family: "Rubik"; font-weight: 800; font-size: 22px; color: var(--red); }
+  .rk .t { font-family: "Rubik"; font-weight: 800; font-size: 22px; }
+  .rk small { display: block; color: var(--muted); }
+  .mini { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; font-size: 12.5px; color: var(--muted); text-align: center; }
+  .mini b { display: block; color: var(--ink); font-family: "Rubik"; font-size: 16px; }
+</style>
+</head>
+<body>
+<header><b>Votação da banca</b><small>Imersão Papila Deli × Claude · Takeat</small></header>
+<main id="app" aria-live="polite"></main>
+<div class="bar" id="bar" hidden></div>
+<script>
+(() => {
+  const URL_API = "https://script.google.com/macros/s/AKfycbwbGslmyV4xmlOHy5cKGZ8nHxbQp9LrOk3lNnz7X_ws33Fc408VPZL4Lgc9Kwr0DCMs/exec";
+  const CRIT = [
+    { id: "pronto", nome: "Pronto para usar", hint: "1 = só uma ideia · 5 = dá para usar amanhã, com dado real, sem ajuda" },
+    { id: "escala", nome: "Escala", hint: "1 = só para quem construiu · 5 = empresa inteira ou o cliente" },
+    { id: "impacto", nome: "Impacto", hint: "1 = ganho difícil de medir · 5 = receita, custo ou horas, com a conta por mês" },
+    { id: "pitch", nome: "Apresentação", hint: "1 = confuso ou estourou o tempo · 5 = dor clara, demo ao vivo, dentro dos 5 min" }
+  ];
+  const $app = document.getElementById("app"), $bar = document.getElementById("bar");
+  const esc = t => String(t == null ? "" : t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+  let jurado = store.get("banca_nome", "");
+  let notas = store.get("banca_notas", {});
+  let enviados = store.get("banca_enviados", {});
+  let grupos = null;
+  let seq = 0;
+  function api(params) {
+    return new Promise((res, rej) => {
+      const cb = "__v" + (++seq) + Date.now().toString(36); const sc = document.createElement("script"); let done = false;
+      const end = (d, err) => { if (done) return; done = true; try { delete window[cb]; } catch (e) {} sc.remove(); err ? rej(err) : res(d); };
+      window[cb] = d => end(d); sc.onerror = () => end(null, new Error("rede")); setTimeout(() => end(null, new Error("tempo")), 15000);
+      sc.src = URL_API + "?" + new URLSearchParams(Object.assign({}, params, { callback: cb, t: Date.now() })).toString();
+      document.head.appendChild(sc);
+    });
+  }
+  const gNome = id => "Grupo " + id.slice(1);
+  const completo = id => CRIT.every(c => (notas[id] || {})[c.id]);
+
+  function telaNome() {
+    $bar.hidden = true;
+    $app.innerHTML = `<div class="card"><h1 style="margin:0 0 6px;font-size:24px">Olá! Quem está votando?</h1><p class="muted" style="margin:0 0 14px">Seu nome aparece só para a organização. Cada jurado vota uma vez por grupo, e dá para corrigir a nota depois.</p>
+      <label class="f">Seu nome<input type="text" id="nome" autocomplete="name" value="${esc(jurado)}" placeholder="Nome e sobrenome"></label>
+      <div style="margin-top:14px"><button class="btn" id="ok">Começar</button></div></div>`;
+    const go = () => { const v = document.getElementById("nome").value.trim(); if (!v) { document.getElementById("nome").focus(); return; } jurado = v.slice(0, 60); store.set("banca_nome", jurado); carregar(); };
+    document.getElementById("ok").onclick = go;
+    document.getElementById("nome").onkeydown = e => { if (e.key === "Enter") go(); };
+  }
+
+  async function carregar() {
+    $app.innerHTML = `<div class="card muted">Carregando os grupos…</div>`;
+    try { const d = await api({ acao: "grupos" }); grupos = d && d.ok ? d.grupos || {} : {}; } catch (e) { grupos = {}; }
+    telaVotos();
+  }
+
+  function listaGrupos() {
+    const ids = Object.keys(grupos || {}).filter(id => (grupos[id].membros || []).length).sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)));
+    return ids.length ? ids : Array.from({ length: 10 }, (_, i) => "g" + (i + 1));
+  }
+
+  function telaVotos() {
+    const ids = listaGrupos();
+    $app.innerHTML = `<p style="margin:2px 0 12px">Jurado: <b>${esc(jurado)}</b> · <button class="linkbtn" id="trocar">trocar</button></p>` + ids.map(id => {
+      const g = (grupos || {})[id] || {}; const n = notas[id] || {}; const ok = enviados[id] && completo(id);
+      return `<section class="card g ${ok ? "done" : ""}" id="c_${id}" aria-labelledby="h_${id}">
+        <div class="gh"><h2 id="h_${id}">${gNome(id)}${g.app ? " · " + esc(g.app) : ""}</h2><span class="st" id="st_${id}">${ok ? "✓ Enviado" : ""}</span></div>
+        ${g.dor ? `<p class="dor">“${esc(g.dor)}”</p>` : `<p class="dor"></p>`}
+        ${CRIT.map(c => `<fieldset><legend>${c.nome}</legend><span class="hint">${c.hint}</span><div class="scale">${[1, 2, 3, 4, 5].map(v => `<input type="radio" name="${id}_${c.id}" id="${id}_${c.id}_${v}" value="${v}" data-g="${id}" data-c="${c.id}" ${Number(n[c.id]) === v ? "checked" : ""}><label for="${id}_${c.id}_${v}">${v}</label>`).join("")}</div></fieldset>`).join("")}
+        <p class="msg" id="m_${id}"></p></section>`;
+    }).join("") + `<p class="muted" style="font-size:13px">A nota é enviada sozinha quando você marca os quatro critérios de um grupo. Mudou de ideia? É só marcar de novo.</p>`;
+    document.getElementById("trocar").onclick = telaNome;
+    barra();
+  }
+
+  function barra() {
+    const ids = listaGrupos(); const feitos = ids.filter(id => enviados[id] && completo(id)).length;
+    $bar.hidden = false; $bar.innerHTML = `<span><b>${feitos}</b> de ${ids.length} grupos votados</span>`;
+  }
+
+  const fila = {};
+  async function enviar(id) {
+    const m = document.getElementById("m_" + id), st = document.getElementById("st_" + id), card = document.getElementById("c_" + id);
+    if (!completo(id)) { const falta = CRIT.filter(c => !(notas[id] || {})[c.id]).length; m.className = "msg"; m.textContent = `Falta ${falta} ${falta === 1 ? "critério" : "critérios"}.`; enviados[id] = false; store.set("banca_enviados", enviados); card.classList.remove("done"); st.textContent = ""; barra(); return; }
+    const meu = ++fila[id] || (fila[id] = 1);
+    m.className = "msg"; m.textContent = "Enviando…";
+    try {
+      const d = await api(Object.assign({ acao: "voto", jurado, grupo: id }, notas[id]));
+      if (fila[id] !== meu) return;
+      if (d && d.ok && d.salvo) { enviados[id] = true; store.set("banca_enviados", enviados); m.className = "msg ok"; m.textContent = "Nota registrada."; st.textContent = "✓ Enviado"; card.classList.add("done"); }
+      else { throw new Error(d && d.erro || "erro"); }
+    } catch (e) {
+      if (fila[id] !== meu) return;
+      enviados[id] = false; store.set("banca_enviados", enviados);
+      m.className = "msg err"; m.innerHTML = `Não foi enviado. <button class="linkbtn" data-retry="${id}">Tentar de novo</button>`;
+      card.classList.remove("done"); st.textContent = "";
+    }
+    barra();
+  }
+
+  $app.addEventListener("change", e => {
+    const t = e.target; if (!t.dataset.g) return;
+    notas[t.dataset.g] = notas[t.dataset.g] || {}; notas[t.dataset.g][t.dataset.c] = Number(t.value); store.set("banca_notas", notas);
+    enviar(t.dataset.g);
+  });
+  $app.addEventListener("click", e => { const t = e.target; if (t.dataset && t.dataset.retry) enviar(t.dataset.retry); });
+
+  /* resultado: votacao.html#resultado */
+  async function telaResultado() {
+    $bar.hidden = true;
+    $app.innerHTML = `<div class="card muted">Carregando o resultado…</div>`;
+    let d = null; try { d = await api({ acao: "resultado" }); } catch (e) {}
+    if (!d || !d.ok) { $app.innerHTML = `<div class="card">Não consegui carregar o resultado. <button class="linkbtn" id="rt">Tentar de novo</button></div>`; document.getElementById("rt").onclick = telaResultado; return; }
+    const R = d.resultado || {}, G = d.grupos || {};
+    const lista = Object.keys(R).map(id => ({ id, ...R[id] })).sort((a, b) => b.total - a.total);
+    const f = v => v.toFixed(1).replace(".", ",");
+    $app.innerHTML = `<h1 style="font-size:24px;margin:4px 0 12px">Resultado ao vivo</h1>` + (lista.length ? lista.map(x => { const pos = 1 + lista.filter(y => y.total > x.total + 1e-9).length; const emp = lista.filter(y => Math.abs(y.total - x.total) < 1e-9).length > 1; const g = G[x.id] || {};
+      return `<div class="card"><div class="rk"><span class="p">${pos}º${emp ? "=" : ""}</span><span><b>${gNome(x.id)}${g.app ? " · " + esc(g.app) : ""}</b><small>${x.jurados.length} ${x.jurados.length === 1 ? "jurado" : "jurados"}: ${esc(x.jurados.join(", "))}</small></span><span class="t">${f(x.total)}<small style="text-align:right">de 20</small></span></div>
+        <div class="mini">${CRIT.map((c, i) => `<span><b>${f(x.medias[i])}</b>${c.nome.split(" ")[0]}</span>`).join("")}</div></div>`; }).join("") : `<div class="card muted">Ainda não há votos.</div>`) +
+      `<button class="btn ghost" id="upd">Atualizar</button><p class="muted" style="font-size:13px">Média dos jurados em cada critério, somada. “=” indica empate.</p>`;
+    document.getElementById("upd").onclick = telaResultado;
+  }
+
+  if (location.hash === "#resultado") telaResultado();
+  else if (jurado) carregar(); else telaNome();
+  window.addEventListener("hashchange", () => { if (location.hash === "#resultado") telaResultado(); else if (jurado) carregar(); else telaNome(); });
+})();
+</script>
+</body>
+</html>
