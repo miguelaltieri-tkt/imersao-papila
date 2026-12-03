@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revelação · Hackathon de IA · Papila Deli</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@600;700;800;900&family=Geist:wght@400;500;600&display=swap">
+<style>
+  :root { --red: #D40000; --red-d: #8A0000; --cream: #FBFAF6; --ink: #16171B; --gold: #FFC83D; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: radial-gradient(120% 90% at 50% 10%, #F01A1A 0%, var(--red) 45%, var(--red-d) 100%); color: var(--cream); font-family: "Geist", Inter, Arial, sans-serif; overflow: hidden; }
+  #stage { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 4vh 5vw; }
+  .rings { position: absolute; inset: 0; pointer-events: none; opacity: .09; background: repeating-radial-gradient(circle at 50% 120%, #fff 0 2px, transparent 2px 46px); }
+  .brand { position: absolute; top: 3.2vh; left: 0; right: 0; display: flex; align-items: center; justify-content: center; gap: 14px; font-family: "Rubik"; font-weight: 700; font-size: clamp(16px, 1.6vw, 24px); }
+  .brand img.tk { height: clamp(22px, 2.4vw, 36px); }
+  .brand img.pb { height: clamp(30px, 3.2vw, 48px); width: auto; border-radius: 50%; background: var(--cream); }
+  .eyebrow { font-family: "Rubik"; font-weight: 700; letter-spacing: .35em; text-transform: uppercase; font-size: clamp(14px, 1.6vw, 24px); color: #FFE3DF; margin: 0 0 2vh; }
+  h1 { font-family: "Rubik"; font-weight: 900; font-size: clamp(44px, 7vw, 120px); line-height: 1; margin: 0 0 4vh; letter-spacing: -.02em; }
+  .btn { font: 700 clamp(18px, 1.8vw, 26px) "Rubik", sans-serif; background: var(--cream); color: var(--red); border: 0; border-radius: 999px; padding: .85em 1.8em; cursor: pointer; box-shadow: 0 10px 30px rgba(0,0,0,.25); transition: transform .15s; }
+  .btn:hover { transform: translateY(-2px); }
+  .btn:focus-visible, .icon:focus-visible, input:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
+  .hint { margin-top: 2vh; color: #FFE3DF; font-size: clamp(13px, 1.1vw, 17px); }
+  #count { font-family: "Rubik"; font-weight: 900; font-size: min(52vh, 40vw); line-height: 1; margin: 0; text-shadow: 0 20px 60px rgba(0,0,0,.25); }
+  #count.pop { animation: pop .9s cubic-bezier(.2,.9,.3,1.3) both; }
+  @keyframes pop { 0% { transform: scale(.3); opacity: 0; } 35% { transform: scale(1.12); opacity: 1; } 70% { transform: scale(1); opacity: 1; } 100% { transform: scale(.92); opacity: .0; } }
+  #reveal .label { font-family: "Rubik"; font-weight: 700; letter-spacing: .3em; text-transform: uppercase; font-size: clamp(16px, 2vw, 30px); color: #FFE3DF; margin: 0; animation: rise .7s .1s both; }
+  #reveal .grupo { font-family: "Rubik"; font-weight: 900; font-size: min(30vh, 17vw); line-height: .95; margin: 1vh 0 0; letter-spacing: -.03em; text-shadow: 0 24px 70px rgba(0,0,0,.3); animation: champ 1.1s cubic-bezier(.2,.9,.25,1.35) both; }
+  #reveal .grupo span { color: var(--gold); }
+  #reveal .app { font-family: "Rubik"; font-weight: 800; font-size: clamp(24px, 3.6vw, 60px); margin: 2vh 0 0; animation: rise .7s .7s both; }
+  #reveal .dor { font-size: clamp(16px, 1.7vw, 26px); color: #FFE3DF; margin: 1.4vh auto 0; max-width: 60ch; animation: rise .7s .95s both; }
+  #reveal .trophy { font-size: clamp(40px, 6vw, 96px); margin: 0 0 1vh; animation: champ 1s .05s both; }
+  @keyframes champ { 0% { transform: scale(.2) rotate(-6deg); opacity: 0; } 60% { transform: scale(1.08) rotate(1deg); opacity: 1; } 100% { transform: scale(1) rotate(0); } }
+  @keyframes rise { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .hidden { display: none !important; }
+  #top { width: min(1100px, 92vw); display: grid; gap: 1.4vh; margin-top: 2vh; }
+  .rk { display: grid; grid-template-columns: 9vw 1fr auto; align-items: center; gap: 2vw; background: rgba(255,255,255,.12); border-radius: 2vh; padding: 1.6vh 2.4vw; text-align: left; animation: rise .6s both; }
+  .rk .p { font-family: "Rubik"; font-weight: 900; font-size: clamp(30px, 4.6vw, 80px); color: var(--gold); line-height: 1; }
+  .rk .n { font-family: "Rubik"; font-weight: 800; font-size: clamp(22px, 3vw, 52px); line-height: 1.05; }
+  .rk .n small { display: block; font-family: "Geist"; font-weight: 500; font-size: clamp(13px, 1.3vw, 22px); color: #FFE3DF; margin-top: .4vh; }
+  .rk .t { font-family: "Rubik"; font-weight: 800; font-size: clamp(22px, 2.8vw, 48px); }
+  .rk .t small { display: block; font-size: .42em; font-weight: 600; color: #FFE3DF; text-align: right; }
+  #wait p { color: #FFE3DF; }
+  .pts { font-family: "Rubik"; font-weight: 800; font-size: clamp(20px, 2.6vw, 44px); margin: 1.5vh 0 0; color: var(--gold); animation: rise .7s 1.1s both; }
+  canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
+  .tools { position: fixed; right: 18px; bottom: 16px; display: flex; gap: 8px; z-index: 10; }
+  .icon { background: rgba(255,255,255,.14); color: var(--cream); border: 0; border-radius: 12px; padding: 10px 14px; font: 600 14px "Geist", sans-serif; cursor: pointer; }
+  .icon:hover { background: rgba(255,255,255,.24); }
+  dialog { border: 0; border-radius: 20px; padding: 24px; width: min(440px, 92vw); color: var(--ink); background: var(--cream); }
+  dialog::backdrop { background: rgba(0,0,0,.45); }
+  dialog h2 { font-family: "Rubik"; margin: 0 0 6px; font-size: 22px; }
+  dialog p { margin: 0 0 14px; color: #5E6270; font-size: 14px; }
+  dialog label { display: grid; gap: 6px; font-weight: 600; font-size: 14px; margin-bottom: 12px; }
+  dialog input { font: 16px "Geist", sans-serif; padding: 11px 12px; border: 1.5px solid #D9D6CA; border-radius: 10px; }
+  dialog .row { display: flex; gap: 10px; justify-content: flex-end; margin-top: 6px; }
+  dialog .save { background: var(--red); color: var(--cream); border: 0; border-radius: 10px; padding: 11px 18px; font: 600 15px "Geist", sans-serif; cursor: pointer; }
+  dialog .cancel { background: transparent; border: 1.5px solid #D9D6CA; border-radius: 10px; padding: 11px 18px; font: 600 15px "Geist", sans-serif; cursor: pointer; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  @media (prefers-reduced-motion: reduce) { #count.pop, #reveal * { animation-duration: .01s !important; } }
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="stage">
+  <div class="rings" aria-hidden="true"></div>
+  <div class="brand"><img class="tk" src="logo_takeat.png" alt="Takeat"><span aria-hidden="true">×</span><img class="pb" src="logo_papila.png" alt=""><span>Papila Deli</span></div>
+
+  <div id="wait">
+    <p class="eyebrow">Hackathon de IA · Papila Deli</p>
+    <h1>Aguardando a banca</h1>
+    <p id="waitMsg">A revelação começa assim que a banca liberar o resultado.</p>
+  </div>
+  <div id="intro" class="hidden">
+    <p class="eyebrow">Hackathon de IA · Papila Deli</p>
+    <h1 id="introT">O top 5</h1>
+    <div id="top" aria-live="polite"></div>
+    <button class="btn" id="go" style="margin-top:3vh">Revelar o 5º lugar</button>
+    <p class="hint" id="hint">Espaço ou Enter avançam</p>
+  </div>
+  <p id="count" class="hidden" aria-hidden="true"></p>
+
+  <div id="reveal" class="hidden">
+    <div class="trophy" aria-hidden="true">🏆</div>
+    <p class="label">Projeto campeão</p>
+    <p class="grupo">Grupo <span id="num"></span></p>
+    <p class="app" id="app"></p>
+    <p class="dor" id="dor"></p>
+    <p class="pts" id="pts"></p>
+  </div>
+  <p class="sr" aria-live="assertive" id="live"></p>
+</div>
+
+<div class="tools">
+  <button class="icon" id="again">Recomeçar</button>
+  <button class="icon" id="fs">Tela cheia</button>
+</div>
+
+
+
+<script>
+(() => {
+  const API = "https://script.google.com/macros/s/AKfycbwbGslmyV4xmlOHy5cKGZ8nHxbQp9LrOk3lNnz7X_ws33Fc408VPZL4Lgc9Kwr0DCMs/exec";
+  const $ = id => document.getElementById(id);
+  const esc = t => String(t == null ? "" : t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const f1 = v => (Math.round(v * 10) / 10).toFixed(1).replace(".", ",");
+  let TOP = null, step = 0, seq = 0, poll = 0;
+  function api(params) {
+    return new Promise((res, rej) => {
+      const cb = "__r" + (++seq) + Date.now().toString(36), sc = document.createElement("script"); let done = false;
+      const end = (d, e) => { if (done) return; done = true; try { delete window[cb]; } catch (x) {} sc.remove(); e ? rej(e) : res(d); };
+      window[cb] = d => end(d); sc.onerror = () => end(null, new Error("rede")); setTimeout(() => end(null, new Error("tempo")), 20000);
+      sc.src = API + "?" + new URLSearchParams(Object.assign({}, params, { callback: cb, t: Date.now() })).toString();
+      document.head.appendChild(sc);
+    });
+  }
+  async function checar() {
+    try {
+      const d = await api({ acao: "revelar" });
+      if (d && d.ok && d.liberado && d.top && d.top.length) {
+        if (!TOP) { TOP = d.top; prepararTop(); }
+        return;
+      }
+      $("waitMsg").textContent = d && d.ok ? "A revelação começa assim que a banca liberar o resultado." : "Sem conexão com o resultado. Tentando de novo…";
+    } catch (e) { $("waitMsg").textContent = "Sem conexão com o resultado. Tentando de novo…"; }
+    poll = setTimeout(checar, 5000);
+  }
+  function prepararTop() {
+    clearTimeout(poll); $("wait").classList.add("hidden"); $("intro").classList.remove("hidden");
+    step = 0; $("top").innerHTML = ""; atualizaBotao(); $("go").focus();
+  }
+  const resto = () => TOP.slice(1).reverse();   // do último colocado do top 5 até o 2º
+  function atualizaBotao() {
+    const r = resto();
+    if (step < r.length) $("go").textContent = "Revelar o " + r[step].pos + "º lugar";
+    else $("go").textContent = "Revelar o campeão";
+  }
+  function linha(x) { return `<div class="rk"><span class="p">${x.pos}º</span><span class="n">${esc(x.nome)}${x.app ? " · " + esc(x.app) : ""}${x.dor ? `<small>${esc(x.dor)}</small>` : ""}</span><span class="t">${f1(x.total)}<small>pontos</small></span></div>`; }
+  function avancar() {
+    if (!TOP || running) return;
+    const r = resto();
+    if (step < r.length) { $("top").insertAdjacentHTML("afterbegin", linha(r[step])); $("live").textContent = r[step].pos + "º lugar: " + r[step].nome; beep(520, .2, "triangle", .18); step++; atualizaBotao(); return; }
+    W = { grupo: TOP[0].nome.replace(/^Grupo\s*/, ""), app: TOP[0].app, dor: TOP[0].dor, total: TOP[0].total }; start();
+  }
+  let W = {};
+  /* ===== confete ===== */
+  const cv = $("fx"), cx = cv.getContext("2d"); let parts = [], raf = 0, dpr = 1;
+  const COLORS = ["#FFC83D", "#FBFAF6", "#2F80ED", "#27AE60", "#FF6FB5", "#9B51E0", "#FF8A3D", "#00C2D1"];
+  function size() { dpr = Math.min(window.devicePixelRatio || 1, 2); cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; }
+  size(); addEventListener("resize", size);
+  function burst(x, y, n, power) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, v = (Math.random() * .7 + .3) * power;
+      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - power * .45, g: .32 + Math.random() * .18, w: 8 + Math.random() * 10, h: 5 + Math.random() * 8, r: Math.random() * 6, vr: (Math.random() - .5) * .35, c: COLORS[(Math.random() * COLORS.length) | 0], life: 0, max: 220 + Math.random() * 120, shape: Math.random() < .25 ? "c" : "r", wob: Math.random() * 10 });
+    }
+    if (!raf) raf = requestAnimationFrame(loop);
+  }
+  function rain(n) { for (let i = 0; i < n; i++) parts.push({ x: Math.random() * innerWidth, y: -20 - Math.random() * innerHeight * .5, vx: (Math.random() - .5) * 2, vy: 2 + Math.random() * 3, g: .05, w: 8 + Math.random() * 8, h: 5 + Math.random() * 7, r: Math.random() * 6, vr: (Math.random() - .5) * .3, c: COLORS[(Math.random() * COLORS.length) | 0], life: 0, max: 520, shape: Math.random() < .25 ? "c" : "r", wob: Math.random() * 10 }); if (!raf) raf = requestAnimationFrame(loop); }
+  function loop() {
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, innerWidth, innerHeight);
+    parts = parts.filter(p => p.life < p.max && p.y < innerHeight + 40);
+    for (const p of parts) {
+      p.life++; p.vx *= .985; p.vy = Math.min(p.vy + p.g, 7); p.x += p.vx + Math.sin((p.life + p.wob) / 12) * .6; p.y += p.vy; p.r += p.vr;
+      cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.globalAlpha = Math.min(1, (p.max - p.life) / 40); cx.fillStyle = p.c;
+      if (p.shape === "c") { cx.beginPath(); cx.arc(0, 0, p.h / 2, 0, Math.PI * 2); cx.fill(); } else { cx.fillRect(-p.w / 2, -p.h / 2 * Math.abs(Math.cos(p.life / 9 + p.wob)), p.w, p.h * Math.abs(Math.cos(p.life / 9 + p.wob)) + 1); }
+      cx.restore();
+    }
+    raf = parts.length ? requestAnimationFrame(loop) : 0;
+  }
+
+  /* ===== som (curto, gerado no navegador) ===== */
+  let ac = null;
+  function beep(f, d, t = "sine", v = .18) { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(), g = ac.createGain(); o.type = t; o.frequency.value = f; g.gain.setValueAtTime(v, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + d); o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + d); } catch (e) {} }
+  function fanfare() { [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, .35, "triangle", .22), i * 140)); }
+
+  /* ===== sequência ===== */
+  let running = false, timers = [];
+  function clearT() { timers.forEach(clearTimeout); timers = []; }
+  function start() {
+    if (running) return;
+    running = true; $("intro").classList.add("hidden"); $("reveal").classList.add("hidden");
+    const c = $("count"); c.classList.remove("hidden");
+    [5, 4, 3, 2, 1].forEach((n, i) => timers.push(setTimeout(() => { c.textContent = n; c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop"); beep(n === 1 ? 660 : 440, .18, "sine", .2); $("live").textContent = String(n); }, i * 1000)));
+    timers.push(setTimeout(reveal, 5000));
+  }
+  function reveal() {
+    $("count").classList.add("hidden");
+    $("num").textContent = String(W.grupo).trim();
+    $("app").textContent = W.app || ""; $("app").classList.toggle("hidden", !W.app);
+    $("dor").textContent = W.dor ? "“" + W.dor + "”" : ""; $("dor").classList.toggle("hidden", !W.dor);
+    $("pts").textContent = W.total != null ? f1(W.total) + " pontos" : "";
+    const r = $("reveal"); r.classList.remove("hidden"); [...r.children].forEach(el => { el.style.animation = "none"; void el.offsetWidth; el.style.animation = ""; });
+    $("live").textContent = "Grupo campeão: Grupo " + W.grupo + (W.app ? ", " + W.app : "");
+    const cxm = innerWidth / 2, cym = innerHeight * .45, P = Math.max(innerWidth, innerHeight) / 55;
+    burst(cxm, cym, 260, P * 1.2); fanfare();
+    timers.push(setTimeout(() => { burst(innerWidth * .15, innerHeight * .75, 140, P); burst(innerWidth * .85, innerHeight * .75, 140, P); }, 450));
+    timers.push(setTimeout(() => rain(220), 900));
+    timers.push(setTimeout(() => { burst(innerWidth * .3, innerHeight * .3, 110, P * .9); burst(innerWidth * .7, innerHeight * .3, 110, P * .9); }, 1700));
+    timers.push(setTimeout(() => rain(160), 3200));
+    running = false;
+  }
+  function restart() { clearT(); running = false; parts = []; $("count").classList.add("hidden"); $("reveal").classList.add("hidden"); if (TOP) prepararTop(); else { $("intro").classList.add("hidden"); $("wait").classList.remove("hidden"); checar(); } }
+
+  $("go").addEventListener("click", avancar);
+  $("again").addEventListener("click", restart);
+  document.addEventListener("keydown", e => { if ($("dlg").open) return; if ((e.key === " " || e.key === "Enter") && !$("intro").classList.contains("hidden") && document.activeElement.tagName !== "BUTTON") { e.preventDefault(); avancar(); } if (e.key === "Escape" && !$("reveal").classList.contains("hidden")) restart(); });
+  $("fs").addEventListener("click", () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (e) {} });
+
+  checar();
+})();
+</script>
+</body>
+</html>

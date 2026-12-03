@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#D40000">
+<title>Hackathon de IA · Avaliação</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@600;700;800&family=Geist:wght@400;500;600&display=swap">
+<style>
+  :root { --red: #D40000; --ink: #16171B; --paper: #F2F1EB; --card: #FBFAF6; --line: #D9D6CA; --muted: #5E6270; --ok: #1F7A4D; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.45 "Geist", Inter, Arial, sans-serif; }
+  h1, h2, h3 { font-family: "Rubik", Arial, sans-serif; }
+  header { background: var(--red); color: #FBFAF6; padding: 14px 18px; position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  header b { font-family: "Rubik"; font-size: 17px; display: block; }
+  header small { opacity: .9; font-size: 13px; }
+  main { max-width: 560px; margin: 0 auto; padding: 16px 14px 100px; }
+  .card { background: var(--card); border: 1.5px solid var(--line); border-radius: 18px; padding: 16px; margin-bottom: 12px; }
+  label.f { display: grid; gap: 6px; font-weight: 600; margin-bottom: 12px; }
+  input[type=text], textarea { font: 16px "Geist", sans-serif; padding: 12px 13px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; width: 100%; }
+  textarea { min-height: 84px; resize: vertical; }
+  .btn { font: 600 17px "Geist", sans-serif; border: 0; background: var(--red); color: #FBFAF6; padding: 14px 18px; border-radius: 14px; cursor: pointer; width: 100%; }
+  .btn:disabled { opacity: .55; }
+  .btn.ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--line); }
+  button:focus-visible, input:focus-visible, textarea:focus-visible, .proj:focus-visible { outline: 3px solid #2B6CB0; outline-offset: 2px; }
+  .muted { color: var(--muted); }
+  .proj { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; text-align: left; background: var(--card); border: 1.5px solid var(--line); border-radius: 16px; padding: 14px 16px; margin-bottom: 10px; cursor: pointer; font: inherit; color: inherit; }
+  .proj b { font-family: "Rubik"; font-size: 18px; display: block; }
+  .proj small { color: var(--muted); display: block; margin-top: 2px; }
+  .proj.done { border-color: var(--ok); }
+  .proj .ck { font-weight: 700; color: var(--ok); white-space: nowrap; }
+  .proj .go { color: var(--red); font-weight: 700; white-space: nowrap; }
+  fieldset { border: 0; padding: 0; margin: 0 0 18px; }
+  legend { font-family: "Rubik"; font-weight: 700; font-size: 17px; padding: 0; }
+  .peso { font: 600 12px "Geist"; color: var(--red); background: #FBE0DC; border-radius: 999px; padding: 2px 8px; margin-left: 6px; vertical-align: 2px; }
+  .q { display: block; font-size: 14px; color: var(--muted); margin: 2px 0 8px; }
+  .scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .scale input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .scale label { display: grid; place-items: center; height: 50px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; font: 700 19px "Rubik", sans-serif; cursor: pointer; }
+  .scale input:checked + label { background: var(--ink); color: #FBFAF6; border-color: var(--ink); }
+  .scale input:focus-visible + label { outline: 3px solid #2B6CB0; outline-offset: 2px; }
+  .anchors { display: grid; gap: 3px; margin-top: 8px; font-size: 13px; color: var(--muted); }
+  .anchors b { color: var(--ink); }
+  details.rules { margin-bottom: 12px; }
+  details.rules summary { cursor: pointer; font-weight: 700; }
+  details.rules ul { margin: 10px 0 0; padding-left: 18px; font-size: 14.5px; display: grid; gap: 6px; }
+  .toast { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); background: var(--ok); color: #fff; padding: 10px 16px; border-radius: 999px; font-weight: 600; box-shadow: 0 8px 24px rgba(0,0,0,.2); z-index: 20; }
+  .err { color: var(--red); font-weight: 600; }
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1.5px solid var(--line); padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); font-size: 14px; text-align: center; }
+  .linkbtn { background: none; border: 0; color: #FBFAF6; font: 600 13px "Geist"; text-decoration: underline; cursor: pointer; }
+</style>
+</head>
+<body>
+<header><div><b>Hackathon de IA · Avaliação</b><small>Papila × Takeat</small></div><button class="linkbtn" id="who" hidden></button></header>
+<main id="app"></main>
+<div class="bar" id="bar" hidden></div>
+<div class="toast" id="toast" role="status" hidden></div>
+<script>
+(() => {
+  const API = "https://script.google.com/macros/s/AKfycbwbGslmyV4xmlOHy5cKGZ8nHxbQp9LrOk3lNnz7X_ws33Fc408VPZL4Lgc9Kwr0DCMs/exec";
+  const CRIT = [
+    { id: "impacto", nome: "Impacto", peso: 30, q: "Quanto melhora o trabalho de quem usa: tempo, custo ou qualidade?", a: ["Sem ganho claro", "Algumas horas por mês, ou explica algo hoje confuso", "Ganho grande, ou revela algo que muda decisões"] },
+    { id: "pronta", nome: "Pronta para uso", peso: 25, q: "Funciona ao vivo, entrega o que promete, qualquer pessoa usa e segue funcionando sem quem criou?", a: ["Só ideia ou slides, ou só o criador consegue usar", "Funciona ao vivo com ajustes; outra pessoa usa com treinamento curto", "Funciona ao vivo, pronta para amanhã; qualquer pessoa usa; documentada"] },
+    { id: "ia", nome: "Uso da IA e criatividade", peso: 15, q: "A IA foi bem usada e resolve de um jeito diferente?", a: ["IA sem papel real; uma automação comum faria igual", "Bom uso, abordagem conhecida", "Uso exemplar que transforma o processo"] },
+    { id: "apres", nome: "Apresentação", peso: 10, q: "Objetiva (até 5 min): problema, solução, benefícios e próximos passos.", a: ["Confusa e fora do tempo", "Clara, mas faltou algum ponto", "Objetiva e completa, com próximos passos"] }
+  ];
+  const $app = document.getElementById("app"), $bar = document.getElementById("bar");
+  const esc = t => String(t == null ? "" : t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const st = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+  let jurado = st.get("juri_nome", ""), rasc = st.get("juri_rasc", {}), feitos = {}, projetos = [], seq = 0;
+  function api(params) {
+    return new Promise((res, rej) => {
+      const cb = "__j" + (++seq) + Date.now().toString(36), sc = document.createElement("script"); let done = false;
+      const end = (d, e) => { if (done) return; done = true; try { delete window[cb]; } catch (x) {} sc.remove(); e ? rej(e) : res(d); };
+      window[cb] = d => end(d); sc.onerror = () => end(null, new Error("Sem conexão")); setTimeout(() => end(null, new Error("Demorou demais")), 20000);
+      sc.src = API + "?" + new URLSearchParams(Object.assign({}, params, { callback: cb, t: Date.now() })).toString();
+      document.head.appendChild(sc);
+    });
+  }
+  function toast(t) { const el = document.getElementById("toast"); el.textContent = t; el.hidden = false; clearTimeout(el._t); el._t = setTimeout(() => el.hidden = true, 2600); }
+  const label = p => p.nome + (p.app ? " · " + p.app : "");
+
+  function telaNome() {
+    $bar.hidden = true; document.getElementById("who").hidden = true;
+    $app.innerHTML = `<div class="card"><h1 style="margin:0 0 6px;font-size:23px">Guia rápido do jurado</h1>
+      <p class="muted" style="margin:0 0 14px">Avalie cada projeto sozinho, com notas de 1 a 5 em 4 critérios, e deixe uma observação. Suas notas são vistas só pela organização; os comentários viram feedback para os times, sem o seu nome.</p>
+      <label class="f">Seu nome<input type="text" id="nome" autocomplete="name" value="${esc(jurado)}" placeholder="Nome e sobrenome"></label>
+      <button class="btn" id="ok">Começar</button></div>`;
+    const go = () => { const v = document.getElementById("nome").value.trim(); if (!v) return document.getElementById("nome").focus(); jurado = v.slice(0, 60); st.set("juri_nome", jurado); carregar(); };
+    document.getElementById("ok").onclick = go; document.getElementById("nome").onkeydown = e => { if (e.key === "Enter") go(); };
+  }
+
+  async function carregar() {
+    const w = document.getElementById("who"); w.hidden = false; w.textContent = jurado + " · trocar"; w.onclick = telaNome;
+    $app.innerHTML = `<div class="card muted">Carregando os projetos…</div>`;
+    try {
+      const [p, m] = await Promise.all([api({ acao: "projetos" }), api({ acao: "minhas", jurado })]);
+      if (!p || !p.ok) throw new Error(p && p.erro || "erro");
+      projetos = p.projetos || []; feitos = {}; ((m && m.fichas) || []).forEach(f => feitos[f.grupo] = f);
+      lista();
+    } catch (e) {
+      $app.innerHTML = `<div class="card"><p class="err" style="margin:0 0 10px">Não consegui carregar os projetos.</p><button class="btn ghost" id="rt">Tentar de novo</button></div>`;
+      document.getElementById("rt").onclick = carregar;
+    }
+  }
+
+  function lista() {
+    const n = projetos.filter(p => feitos[p.id]).length;
+    $app.innerHTML = `<details class="card rules"><summary>Regras de ouro</summary><ul>
+        <li>Use toda a escala. 2 e 4 ficam entre os níveis da tabela.</li>
+        <li>Reserve o 5 para o excepcional.</li>
+        <li>Pronta para uso: se funcionamento e facilidade de uso estiverem em níveis diferentes, vale a nota mais baixa.</li>
+        <li>Qualidade também é impacto. Pergunte: o que muda na prática depois disso?</li>
+        <li>Avalie sozinho. Não discuta notas antes de enviar a ficha.</li></ul></details>
+      <h2 style="font-size:19px;margin:6px 0 10px">Escolha o projeto que acabou de apresentar</h2>` +
+      (projetos.length ? projetos.map(p => `<button class="proj ${feitos[p.id] ? "done" : ""}" data-p="${p.id}"><span><b>${esc(label(p))}</b>${p.dor ? `<small>${esc(p.dor)}</small>` : ""}</span>${feitos[p.id] ? `<span class="ck">✓ Avaliado</span>` : `<span class="go">Avaliar →</span>`}</button>`).join("") : `<div class="card muted">Nenhum projeto encontrado.</div>`);
+    $bar.hidden = false; $bar.innerHTML = `<b>${n}</b> de ${projetos.length} projetos avaliados · envie todas as fichas até 17h40`;
+    window.scrollTo(0, 0);
+  }
+
+  function ficha(id) {
+    const p = projetos.find(x => x.id === id); if (!p) return;
+    const f = feitos[id], r = rasc[id] || {};
+    const val = (c, i) => r[c] != null ? r[c] : (f ? f.notas[i] : null);
+    const txt = k => r[k] != null ? r[k] : (f ? f[k] : "");
+    $app.innerHTML = `<button class="btn ghost" id="back" style="margin-bottom:12px">← Voltar aos projetos</button>
+      <div class="card"><h2 style="margin:0;font-size:22px">${esc(label(p))}</h2>${p.dor ? `<p class="muted" style="margin:6px 0 0">“${esc(p.dor)}”</p>` : ""}${f ? `<p style="margin:10px 0 0;color:var(--ok);font-weight:600">✓ Você já avaliou. Se enviar de novo, a ficha anterior é substituída.</p>` : ""}</div>
+      <form class="card" id="frm" novalidate>
+        ${CRIT.map((c, i) => `<fieldset><legend>${c.nome}<span class="peso">${c.peso} pts</span></legend><span class="q">${c.q}</span>
+          <div class="scale">${[1, 2, 3, 4, 5].map(v => `<input type="radio" name="${c.id}" id="${c.id}${v}" value="${v}" ${Number(val(c.id, i)) === v ? "checked" : ""}><label for="${c.id}${v}">${v}</label>`).join("")}</div>
+          <div class="anchors"><span><b>1</b> ${c.a[0]}</span><span><b>3</b> ${c.a[1]}</span><span><b>5</b> ${c.a[2]}</span></div></fieldset>`).join("")}
+        <label class="f">Pontos fortes<textarea id="fortes" maxlength="800" placeholder="O que o time fez muito bem">${esc(txt("fortes"))}</textarea></label>
+        <label class="f">O que melhorar<textarea id="melhorar" maxlength="800" placeholder="Um conselho prático para o próximo passo">${esc(txt("melhorar"))}</textarea></label>
+        <p class="muted" style="font-size:13px;margin:-4px 0 14px">Os comentários vão para o time sem o seu nome.</p>
+        <p class="err" id="msg" role="alert"></p>
+        <button class="btn" id="send" type="submit">Enviar ficha</button>
+      </form>`;
+    window.scrollTo(0, 0);
+    document.getElementById("back").onclick = lista;
+    const frm = document.getElementById("frm");
+    frm.addEventListener("change", () => guardar(id)); frm.addEventListener("input", () => guardar(id));
+    frm.addEventListener("submit", async e => {
+      e.preventDefault();
+      const notas = {}; const falta = CRIT.filter(c => { const s = frm.querySelector(`input[name=${c.id}]:checked`); if (s) notas[c.id] = s.value; return !s; });
+      const msg = document.getElementById("msg");
+      if (falta.length) { msg.textContent = "Falta dar nota em: " + falta.map(c => c.nome).join(", ") + "."; return; }
+      const b = document.getElementById("send"); b.disabled = true; b.textContent = "Enviando…"; msg.textContent = "";
+      try {
+        const d = await api(Object.assign({ acao: "ficha", jurado, grupo: id, fortes: document.getElementById("fortes").value.trim(), melhorar: document.getElementById("melhorar").value.trim() }, notas));
+        if (!d || !d.ok || !d.salvo) throw new Error(d && d.erro || "erro");
+        feitos[id] = { notas: CRIT.map(c => Number(notas[c.id])), fortes: document.getElementById("fortes").value.trim(), melhorar: document.getElementById("melhorar").value.trim() };
+        delete rasc[id]; st.set("juri_rasc", rasc); toast("Ficha enviada ✓"); lista();
+      } catch (err) { b.disabled = false; b.textContent = "Enviar ficha"; msg.textContent = "Não foi enviada (" + err.message + "). Suas notas estão guardadas aqui: toque em Enviar ficha de novo."; }
+    });
+  }
+  function guardar(id) {
+    const frm = document.getElementById("frm"); if (!frm) return; const r = {};
+    CRIT.forEach(c => { const s = frm.querySelector(`input[name=${c.id}]:checked`); if (s) r[c.id] = Number(s.value); });
+    r.fortes = document.getElementById("fortes").value; r.melhorar = document.getElementById("melhorar").value;
+    rasc[id] = r; st.set("juri_rasc", rasc);
+  }
+  $app.addEventListener("click", e => { const b = e.target.closest("[data-p]"); if (b) ficha(b.dataset.p); });
+  jurado ? carregar() : telaNome();
+})();
+</script>
+</body>
+</html>

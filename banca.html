@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Banca · Ranking e auditoria · Hackathon de IA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@600;700;800&family=Geist:wght@400;500;600&display=swap">
+<style>
+  :root { --red: #D40000; --ink: #16171B; --paper: #F2F1EB; --card: #FBFAF6; --line: #D9D6CA; --muted: #5E6270; --ok: #1F7A4D; --warn: #9A5B00; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.45 "Geist", Inter, Arial, sans-serif; }
+  h1, h2, h3, .n { font-family: "Rubik", Arial, sans-serif; }
+  header { background: var(--red); color: #FBFAF6; padding: 14px 24px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  header b { font-family: "Rubik"; font-size: 18px; }
+  header .sp { margin-left: auto; font-size: 13px; opacity: .92; }
+  main { max-width: 1240px; margin: 0 auto; padding: 22px 20px 60px; }
+  .card { background: var(--card); border: 1.5px solid var(--line); border-radius: 16px; padding: 18px; margin-bottom: 14px; }
+  nav { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  nav button { font: 600 14px "Geist"; border: 1.5px solid var(--line); background: var(--card); padding: 9px 16px; border-radius: 999px; cursor: pointer; }
+  nav button[aria-selected=true] { background: var(--ink); color: #FBFAF6; border-color: var(--ink); }
+  .btn { font: 600 15px "Geist"; border: 0; background: var(--red); color: #FBFAF6; padding: 11px 18px; border-radius: 12px; cursor: pointer; }
+  .btn.ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--line); }
+  .btn.dark { background: var(--ink); }
+  button:focus-visible, input:focus-visible { outline: 3px solid #2B6CB0; outline-offset: 2px; }
+  input[type=password], input[type=text] { font: 15px "Geist"; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font: 700 12px "Rubik"; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .pos { font: 800 20px "Rubik"; color: var(--red); }
+  .tot { font: 800 18px "Rubik"; }
+  .muted { color: var(--muted); }
+  .tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; }
+  .tag.ok { background: #DFF1E7; color: var(--ok); } .tag.no { background: #FDE7C7; color: var(--warn); }
+  .sec { display: none; } .sec.on { display: block; }
+  .chk { display: inline-flex; align-items: center; gap: 6px; margin: 0 14px 6px 0; font-size: 14px; }
+  .chk input { width: 18px; height: 18px; }
+  .grp { border-top: 1.5px solid var(--line); padding-top: 12px; margin-top: 12px; }
+  .grp:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
+  .cm { font-size: 13.5px; } .cm b { font-weight: 600; }
+  .status { font-size: 13px; color: var(--muted); }
+  .big { font: 800 28px "Rubik"; }
+  .formula { font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+<header><b>Banca · ranking e auditoria</b><span>Hackathon de IA · Papila × Takeat</span><span class="sp" id="upd"></span></header>
+<main id="app"></main>
+<script>
+(() => {
+  const API = "https://script.google.com/macros/s/AKfycbwbGslmyV4xmlOHy5cKGZ8nHxbQp9LrOk3lNnz7X_ws33Fc408VPZL4Lgc9Kwr0DCMs/exec";
+  const $app = document.getElementById("app");
+  const esc = t => String(t == null ? "" : t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const f1 = v => (Math.round(v * 10) / 10).toFixed(1).replace(".", ",");
+  let pin = ""; try { pin = sessionStorage.getItem("banca_pin") || ""; } catch (e) {}
+  let D = null, tab = "rank", seq = 0, timer = 0, editing = false;
+  function api(params) {
+    return new Promise((res, rej) => {
+      const cb = "__b" + (++seq) + Date.now().toString(36), sc = document.createElement("script"); let done = false;
+      const end = (d, e) => { if (done) return; done = true; try { delete window[cb]; } catch (x) {} sc.remove(); e ? rej(e) : res(d); };
+      window[cb] = d => end(d); sc.onerror = () => end(null, new Error("Sem conexão")); setTimeout(() => end(null, new Error("Demorou demais")), 25000);
+      sc.src = API + "?" + new URLSearchParams(Object.assign({}, params, { callback: cb, t: Date.now() })).toString();
+      document.head.appendChild(sc);
+    });
+  }
+  function telaPin(msg) {
+    $app.innerHTML = `<div class="card" style="max-width:420px"><h2 style="margin:0 0 8px">Acesso da banca</h2><p class="muted" style="margin:0 0 12px">Digite a senha da banca.</p>
+      <form id="f" style="display:flex;gap:8px"><input type="password" id="p" autocomplete="current-password" aria-label="Senha da banca"><button class="btn">Entrar</button></form>${msg ? `<p style="color:var(--red);font-weight:600">${esc(msg)}</p>` : ""}</div>`;
+    document.getElementById("f").onsubmit = e => { e.preventDefault(); pin = document.getElementById("p").value; carregar(true); };
+    document.getElementById("p").focus();
+  }
+  async function carregar(first) {
+    if (first) $app.innerHTML = `<div class="card muted">Carregando…</div>`;
+    try {
+      const d = await api({ acao: "admin", pin });
+      if (!d || !d.ok) { if (d && /Senha/.test(d.erro)) { try { sessionStorage.removeItem("banca_pin"); } catch (e) {} return telaPin(d.erro); } throw new Error(d && d.erro || "erro"); }
+      try { sessionStorage.setItem("banca_pin", pin); } catch (e) {}
+      D = d; document.getElementById("upd").textContent = "Atualizado " + new Date().toLocaleTimeString("pt-BR") + " · atualiza a cada 20 s";
+      if (!editing) render();
+    } catch (e) { document.getElementById("upd").textContent = "Falha ao atualizar: " + e.message; if (first) $app.innerHTML = `<div class="card">Não consegui carregar. <button class="btn ghost" id="rt">Tentar de novo</button></div>`, document.getElementById("rt").onclick = () => carregar(true); }
+    clearTimeout(timer); timer = setTimeout(() => carregar(false), 20000);
+  }
+  const nomeP = id => { const p = (D.projetos || []).find(x => x.id === id); return p ? p.nome + (p.app ? " · " + p.app : "") : "Grupo " + id.slice(1); };
+  function render() {
+    const tabs = [["rank", "Ranking"], ["fichas", "Fichas dos jurados"], ["banca", "Abrangência e requisitos"], ["rev", "Revelação"]];
+    $app.innerHTML = `<nav role="tablist">${tabs.map(([k, n]) => `<button role="tab" aria-selected="${tab === k}" data-tab="${k}">${n}</button>`).join("")}</nav>
+      <section class="sec ${tab === "rank" ? "on" : ""}">${rank()}</section>
+      <section class="sec ${tab === "fichas" ? "on" : ""}">${fichas()}</section>
+      <section class="sec ${tab === "banca" ? "on" : ""}">${banca()}</section>
+      <section class="sec ${tab === "rev" ? "on" : ""}">${rev()}</section>`;
+  }
+  function rank() {
+    const R = D.ranking || [], C = D.crit;
+    const jur = [...new Set((D.fichas || []).map(f => f.jurado.trim().toLowerCase()))].length;
+    return `<div class="card"><p class="formula" style="margin:0 0 12px"><b>Como a nota é calculada:</b> cada ficha vira até 80 pontos (Impacto 30, Pronta para uso 25, Uso da IA 15, Apresentação 10: nota ÷ 5 × peso). Média simples das fichas de todos os jurados + abrangência (4 pontos por área, até 20) = até 100. Sem os 3 requisitos confirmados, o projeto fica fora da classificação. ${jur} ${jur === 1 ? "jurado enviou" : "jurados enviaram"} fichas.</p>
+      <div style="overflow-x:auto"><table><caption class="sr" style="position:absolute;left:-9999px">Ranking</caption><thead><tr><th>#</th><th>Projeto</th><th class="num">Fichas</th>${C.map(c => `<th class="num">${c.nome.split(" ")[0]} (1-5)</th>`).join("")}<th class="num">Média (80)</th><th class="num">Abrang. (20)</th><th class="num">Total (100)</th><th>Requisitos</th></tr></thead><tbody>
+      ${R.map(r => `<tr><td class="pos">${r.pos ? r.pos + "º" : "–"}</td><td><b>${esc(r.nome + (r.app ? " · " + r.app : ""))}</b></td><td class="num">${r.jurados}</td>${r.mediasCrit.map(v => `<td class="num">${r.jurados ? f1(v) : "–"}</td>`).join("")}<td class="num">${f1(r.media)}</td><td class="num">${r.abrangencia}</td><td class="num tot">${f1(r.total)}</td><td>${r.elegivel ? `<span class="tag ok">Confirmados</span>` : `<span class="tag no">Pendente</span>`}</td></tr>`).join("")}
+      </tbody></table></div></div>`;
+  }
+  function fichas() {
+    const C = D.crit, F = D.fichas || [];
+    return (D.projetos || []).map(p => {
+      const fs = F.filter(f => f.grupo === p.id);
+      const fb = fs.filter(f => f.fortes || f.melhorar).map(f => (f.fortes ? "Pontos fortes: " + f.fortes : "") + (f.fortes && f.melhorar ? "\n" : "") + (f.melhorar ? "O que melhorar: " + f.melhorar : "")).join("\n\n");
+      return `<div class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline"><h3 style="margin:0">${esc(nomeP(p.id))}</h3><span class="muted">${fs.length} ${fs.length === 1 ? "ficha" : "fichas"}</span></div>
+        ${fs.length ? `<div style="overflow-x:auto;margin-top:8px"><table><thead><tr><th>Jurado</th>${C.map(c => `<th class="num">${c.nome.split(" ")[0]}</th>`).join("")}<th class="num">Pontos (80)</th><th>Comentários</th><th>Enviada</th></tr></thead><tbody>
+        ${fs.map(f => `<tr><td>${esc(f.jurado)}</td>${f.notas.map((n, i) => `<td class="num">${n} <span class="muted" style="font-size:12px">→ ${f1(n / 5 * C[i].peso)}</span></td>`).join("")}<td class="num tot">${f1(f.pontos)}</td><td class="cm">${f.fortes ? `<b>Fortes:</b> ${esc(f.fortes)}<br>` : ""}${f.melhorar ? `<b>Melhorar:</b> ${esc(f.melhorar)}` : ""}</td><td class="muted">${f.em ? new Date(f.em).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : ""}</td></tr>`).join("")}
+        </tbody></table></div>` + (fb ? `<button class="btn ghost" style="margin-top:10px" data-copy="${esc(fb)}">Copiar feedback para o time (sem nomes)</button>` : "") : `<p class="muted" style="margin:8px 0 0">Nenhuma ficha ainda.</p>`}</div>`;
+    }).join("");
+  }
+  function banca() {
+    const R = D.ranking || [];
+    return `<div class="card"><p class="muted" style="margin:0 0 6px">A banca decide em conjunto. Cada área marcada vale 4 pontos (até 20). Os três requisitos são obrigatórios para entrar na classificação. Cada mudança é salva na hora.</p><p class="status" id="bst" role="status"></p>
+      ${R.map(r => `<div class="grp" data-g="${r.id}"><h3 style="margin:0 0 8px">${esc(r.nome + (r.app ? " · " + r.app : ""))} <span class="muted" style="font-weight:500;font-size:14px">· abrangência ${r.abrangencia}</span></h3>
+        <div><b style="font-size:13px">Áreas afetadas:</b><br>${D.areas.map((a, i) => `<label class="chk"><input type="checkbox" data-k="a" data-i="${i}" ${r.areas[i] ? "checked" : ""}>${esc(a)}</label>`).join("")}</div>
+        <div style="margin-top:6px"><b style="font-size:13px">Requisitos obrigatórios:</b><br>${D.reqs.map((a, i) => `<label class="chk"><input type="checkbox" data-k="r" data-i="${i}" ${r.reqs[i] ? "checked" : ""}>${esc(a)}</label>`).join("")}</div></div>`).join("")}</div>`;
+  }
+  function rev() {
+    const top = (D.ranking || []).filter(r => r.elegivel && r.jurados > 0).slice(0, 5);
+    const url = location.href.replace(/banca\.html.*$/, "revelacao.html");
+    return `<div class="card"><p style="margin:0 0 6px">Status: ${D.liberado ? `<span class="tag ok">Liberada</span> a tela de revelação já mostra o top 5.` : `<span class="tag no">Bloqueada</span> a tela de revelação mostra “Aguardando a banca”.`}</p>
+      <p class="muted" style="margin:0 0 14px">Confira o ranking e as fichas antes de liberar. Se precisar corrigir algo depois, bloqueie, ajuste e libere de novo.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ${D.liberado ? "ghost" : ""}" id="lib">${D.liberado ? "Bloquear revelação" : "Liberar revelação"}</button><a class="btn dark" href="${esc(url)}" target="_blank" rel="noopener" style="text-decoration:none">Abrir a tela de revelação</a></div></div>
+      <div class="card"><h3 style="margin:0 0 10px">O que a tela vai mostrar (top 5)</h3>${top.length ? `<ol style="margin:0;padding-left:20px;display:grid;gap:4px">${top.map(r => `<li><b>${r.pos}º</b> ${esc(r.nome + (r.app ? " · " + r.app : ""))} <span class="muted">· ${f1(r.total)} pontos</span></li>`).join("")}</ol>` : `<p class="muted" style="margin:0">Ainda não há projetos elegíveis com fichas.</p>`}</div>`;
+  }
+  $app.addEventListener("click", async e => {
+    const t = e.target.closest("button"); if (!t) return;
+    if (t.dataset.tab) { tab = t.dataset.tab; render(); return; }
+    if (t.dataset.copy != null) { try { await navigator.clipboard.writeText(t.dataset.copy); t.textContent = "Copiado ✓"; } catch (x) { t.textContent = "Não consegui copiar"; } return; }
+    if (t.id === "lib") { t.disabled = true; try { const d = await api({ acao: "liberar", pin, valor: D.liberado ? "0" : "1" }); if (!d || !d.ok) throw new Error(d && d.erro); D.liberado = d.liberado; render(); } catch (x) { t.disabled = false; alertMsg(t, "Falhou, tente de novo"); } carregar(false); }
+  });
+  function alertMsg(el, m) { el.textContent = m; }
+  $app.addEventListener("change", async e => {
+    const c = e.target; if (!c.dataset.k) return;
+    const g = c.closest("[data-g]"), id = g.dataset.g;
+    const areas = [...g.querySelectorAll('[data-k=a]')].map(x => x.checked ? "1" : "0").join(""), reqs = [...g.querySelectorAll('[data-k=r]')].map(x => x.checked ? "1" : "0").join("");
+    const s = document.getElementById("bst"); s.textContent = "Salvando " + nomeP(id) + "…"; editing = true;
+    try { const d = await api({ acao: "banca", pin, grupo: id, areas, reqs }); if (!d || !d.ok) throw new Error(d && d.erro || "erro"); s.textContent = "Salvo: " + nomeP(id) + " ✓"; }
+    catch (x) { s.textContent = "Não salvou " + nomeP(id) + ": " + x.message + ". Marque de novo."; }
+    editing = false; carregar(false);
+  });
+  pin ? carregar(true) : telaPin();
+})();
+</script>
+</body>
+</html>
