@@ -1036,11 +1036,12 @@ const J = [
     { id: "vibe-coding", num: "4.1", title: "Formem os grupos e escolham a dor", sub: "Todos juntos · 25 min · antes de abrir o Claude", content: [
       { t: "callout", v: "success", title: "A partir daqui, o trabalho é em grupo", body: "Os grupos não vêm prontos: eles se formam em volta das dores. Cada grupo resolve <b>uma</b> dor e mistura gente da operação e do backoffice. Não existe lista de sugestões: a dor sai da rotina de vocês." },
       { t: "h2", text: "O que faz uma dor valer a pena" },
-      { t: "text", body: "Os grupos vão ser avaliados em três critérios, com nota de 1 a 5. Escolham a dor já pensando neles." },
+      { t: "text", body: "No fim do dia, cada grupo faz um pitch de 5 minutos e recebe nota de 1 a 5 em quatro critérios. Escolham a dor já pensando neles." },
       { t: "cards", items: [
         { num: "1", title: "Pronto para usar", body: "Dá para usar amanhã, com dado real, sem precisar de quem construiu do lado?" },
         { num: "2", title: "Escala", body: "Quem mais pode usar: só quem faz a tarefa hoje, o time todo, a empresa inteira ou até o cliente da Papila?" },
-        { num: "3", title: "Impacto", body: "Traz receita nova, reduz custo (substitui algo que a Papila paga) ou devolve horas de trabalho? Quanto, por mês?" }
+        { num: "3", title: "Impacto", body: "Traz receita nova, reduz custo (substitui algo que a Papila paga) ou devolve horas de trabalho? Quanto, por mês?" },
+        { num: "4", title: "Apresentação", body: "O pitch deixou claro a dor, mostrou o app funcionando e fechou dentro dos 5 minutos?" }
       ]},
       { t: "callout", v: "info", title: "O norte da escolha", body: "Para cada dor, perguntem: <b>isso gera receita nova, reduz um custo ou economiza horas de trabalho?</b> Se não fizer nenhum dos três, não é a dor certa para hoje." },
       { t: "h2", text: "Parte 1 · Como os grupos se formam (10 min)" },
@@ -1065,7 +1066,7 @@ const J = [
       { t: "cards", items: [
         { title: "Quem digita", body: "Uma pessoa preenche a ficha e conversa com o Claude no próprio computador. Os outros conduzem a discussão." },
         { title: "Quem cuida do tempo", body: "Avisa quando o tempo acabar e puxa o grupo para a decisão." },
-        { title: "Quem vai apresentar", body: "Acompanha tudo e faz o pitch de 3 minutos no fim do dia." }
+        { title: "Quem vai apresentar", body: "Acompanha tudo e faz o pitch de 5 minutos no fim do dia." }
       ]},
       { t: "h3", text: "O filtro: a dor do grupo precisa de 4 “sim”" },
       { t: "checklist", key: "dor_filtro", items: [
@@ -1123,12 +1124,21 @@ const J = [
       ]},
       { t: "prompt", label: "Ajustes que funcionam", code: "Escolham um e adaptem. Um por vez:\n\n- O campo [qual] precisa aceitar [o quê]. Ajuste só isso.\n- Deixe a tela principal mais simples para usar no [celular / tablet / computador].\n- Conferimos à mão e o resultado de [qual caso] deveria ser [valor]. Revise a conta e mostre a fórmula.\n- Adicione um botão para [exportar em CSV / imprimir / copiar o resultado].\n- Apareceu este erro: [cole a mensagem]. Corrija sem mudar o resto.\n- Explique em 3 linhas como usar o app, para colocarmos no topo da tela.", raw: true },
       { t: "h2", text: "Pronto para o pitch quando" },
-      { t: "text", body: "Os mesmos três critérios da votação:" },
+      { t: "text", body: "Os mesmos critérios da avaliação:" },
       { t: "checklist", key: "v2_pronto", items: [
         { id: "outro", label: "Pronto para usar: alguém que não construiu usa sem ajuda, com dado real" },
         { id: "teste", label: "Pronto para usar: passou no teste que o grupo definiu na ficha" },
         { id: "escala", label: "Escala: sabemos dizer quem mais pode usar, do time ao cliente" },
-        { id: "impacto", label: "Impacto: temos a conta de receita, custo ou horas por mês" }
+        { id: "impacto", label: "Impacto: temos a conta de receita, custo ou horas por mês" },
+        { id: "pitch", label: "Apresentação: ensaiamos o pitch e ele cabe em 5 minutos" }
+      ]},
+      { t: "h3", text: "O roteiro do pitch (5 minutos)" },
+      { t: "steps", items: [
+        "<b>A dor</b> (45 s): o que acontece hoje, com quem e com que frequência.",
+        "<b>Demo ao vivo</b> (2 min): o app funcionando com dado real.",
+        "<b>Impacto</b> (1 min): receita nova, custo que some ou horas economizadas, com a conta por mês.",
+        "<b>Escala</b> (45 s): quem mais pode usar, do time à empresa inteira ou ao cliente.",
+        "<b>Próximo passo</b> (30 s): o que falta para usar de verdade e quem cuida."
       ]},
       { t: "h2", text: "Registro do grupo" },
       { t: "field", key: "g_link", label: "Link do app (se publicado)", ph: "https://claude.ai/..." },
@@ -1162,29 +1172,8 @@ const J = [
       ]}
     ]}
   ]},
-  { id: "encerramento", day: "Dia 2 · 03/12", num: "05", title: "Apresentação e premiação", steps: [
-    { id: "pitch", num: "5.1", title: "Pitch de 3 minutos", sub: "Cada grupo apresenta o que construiu", content: [
-      { t: "steps", items: [
-        "<b>A dor</b> (30 s): o que acontece hoje, com quem e com que frequência.",
-        "<b>Demo</b> (75 s): mostrem o app funcionando com dado real. É o critério <b>pronto para usar</b>.",
-        "<b>Impacto</b> (30 s): receita nova, custo que some ou horas economizadas, com a conta por mês.",
-        "<b>Escala</b> (30 s): quem mais pode usar, do time à empresa inteira ou ao cliente.",
-        "<b>Próximo passo</b> (15 s): o que falta para usar de verdade e quem cuida."
-      ]},
-      { t: "timer", minutes: 3 },
-      { t: "field", key: "pitch_notas", label: "Notas do pitch do grupo", multi: true }
-    ]},
-    { id: "votacao", num: "5.2", title: "Ficha de votação", sub: "Avalie cada grupo de 1 a 5 em cada critério", content: [
-      { t: "text", body: "Preencha enquanto os grupos apresentam. Suas notas vão direto para o painel dos facilitadores, que soma a votação ao vivo. O seu próprio grupo fica de fora (escolha o grupo na etapa 4.1)." },
-      { t: "cards", items: [
-        { title: "Pronto para usar", body: "1: só uma ideia na tela. 5: dá para usar amanhã, com dado real, sem ajuda." },
-        { title: "Escala", body: "1: serve só para quem construiu. 5: serve para a empresa inteira ou para o cliente." },
-        { title: "Impacto", body: "1: ganho difícil de medir. 5: receita, custo ou horas claros, com a conta mostrada." }
-      ]},
-      { t: "score" },
-      { t: "callout", body: "Os três critérios têm o mesmo peso." }
-    ]},
-    { id: "certificado", num: "5.3", title: "Encerramento e certificado", sub: "O que você construiu nesses dois dias", content: [
+  { id: "encerramento", day: "Dia 2 · 03/12", num: "05", title: "Encerramento", steps: [
+    { id: "certificado", num: "5.1", title: "Encerramento e certificado", sub: "O que você construiu nesses dois dias", content: [
       { t: "reflection", fields: [
         { key: "r2_construi", label: "O que eu construí" },
         { key: "r2_semana", label: "O que vou usar já na semana que vem" },
