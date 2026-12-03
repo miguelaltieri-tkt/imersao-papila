@@ -82,8 +82,8 @@
 
   <div id="reveal" class="hidden">
     <div class="trophy" aria-hidden="true">🏆</div>
-    <p class="label">Grupo campeão</p>
-    <p class="grupo">Grupo <span id="num"></span></p>
+    <p class="label">Solução campeã</p>
+    <p class="grupo"><span id="num"></span></p>
     <p class="app" id="app"></p>
     <p class="dor" id="dor"></p>
     <p class="pts" id="pts"></p>
@@ -195,7 +195,7 @@
     $("dor").textContent = W.dor ? "“" + W.dor + "”" : ""; $("dor").classList.toggle("hidden", !W.dor);
     $("pts").textContent = W.total != null ? f1(W.total) + " pontos" : "";
     const r = $("reveal"); r.classList.remove("hidden"); [...r.children].forEach(el => { el.style.animation = "none"; void el.offsetWidth; el.style.animation = ""; });
-    $("live").textContent = "Grupo campeão: Grupo " + W.grupo + (W.app ? ", " + W.app : "");
+    $("live").textContent = "Solução campeã: " + W.grupo + (W.app ? ", " + W.app : "");
     const cxm = innerWidth / 2, cym = innerHeight * .45, P = Math.max(innerWidth, innerHeight) / 55;
     burst(cxm, cym, 260, P * 1.2); fanfare();
     timers.push(setTimeout(() => { burst(innerWidth * .15, innerHeight * .75, 140, P); burst(innerWidth * .85, innerHeight * .75, 140, P); }, 450));
@@ -218,8 +218,8 @@
     { nome: "Grupo 9", app: "Papila HUB", dor: "" },
     { nome: "Grupo 1", app: "TreinaAI", dor: "Escalar processos e treinamentos de forma padronizada" }
   ];
-  const CAMPEAO = { grupo: "1", app: "TreinaAI", dor: "Escalar processos e treinamentos de forma padronizada" };
-  function card(lbl, x) { return `<div class="rk"><span class="p" style="font-size:clamp(20px,2.6vw,44px)">${lbl}</span><span class="n">${esc(x.nome)}${x.app ? " · " + esc(x.app) : ""}${x.dor ? `<small>${esc(x.dor)}</small>` : ""}</span><span></span></div>`; }
+  const CAMPEAO = { grupo: "TreinaAI", app: "Grupo 1", dor: "Escalar processos e treinamentos de forma padronizada" };
+  function card(lbl, x) { return `<div class="rk"><span class="p" style="font-size:clamp(20px,2.6vw,44px)">${lbl}</span><span class="n" style="font-size:clamp(28px,4vw,68px)">${esc(x.app || x.nome)}<small style="font-weight:600">${esc(x.nome)}${x.dor ? " · " + esc(x.dor) : ""}</small></span><span></span></div>`; }
   function prepararTop() {
     clearTimeout(poll); $("wait").classList.add("hidden"); $("intro").classList.remove("hidden");
     step = 0; $("top").innerHTML = ""; $("introT").textContent = "O resultado"; atualizaBotao(); $("go").focus();
