@@ -721,11 +721,12 @@ const RUBRICA = [
 ];
 
 const CRITERIOS = [
-  { id: "dor", nome: "Resolve uma dor real" },
-  { id: "demo", nome: "Funcionou na demo" },
-  { id: "uso", nome: "Fácil de usar" },
-  { id: "ja", nome: "Dá para usar já" }
+  { id: "pronto", nome: "Pronto para usar" },
+  { id: "escala", nome: "Escala" },
+  { id: "impacto", nome: "Impacto" }
 ];
+const GRUPOS = [1, 2, 3, 4, 5, 6].map(n => ({ id: "g" + n, nome: "Grupo " + n }));
+const grupoNome = id => (GRUPOS.find(g => g.id === id) || {}).nome || "";
 
 const J = [
   { id: "abertura", day: "Dia 2 · 03/12", num: "00", title: "Boas-vindas", steps: [
@@ -899,48 +900,60 @@ const J = [
       { t: "field", key: "teste_perguntas", label: "Se criou o projeto: as perguntas de teste e o que aconteceu", multi: true }
     ]}
   ]},
-  { id: "bloco-4", day: "Dia 2 · 03/12", num: "04", title: "Em grupo: o app da área", steps: [
-    { id: "vibe-coding", num: "4.1", title: "Encontrem a dor certa", sub: "Em grupo, por área · 20 min · antes de abrir o Claude", content: [
-      { t: "callout", v: "success", title: "A partir daqui, o trabalho é em grupo", body: "Sentem juntos com o time da sua área. Até aqui cada um pensou na própria rotina. Agora a pergunta muda: <b>qual dor da área inteira vale resolver hoje?</b> Os pedidos daqui em diante falam pelo time (“somos o time de…”), não por uma pessoa." },
+  { id: "bloco-4", day: "Dia 2 · 03/12", num: "04", title: "Em grupo: resolvam uma dor", steps: [
+    { id: "vibe-coding", num: "4.1", title: "Encontrem a dor certa", sub: "Em grupo · 25 min · antes de abrir o Claude", content: [
+      { t: "callout", v: "success", title: "A partir daqui, o trabalho é em grupo", body: "Os grupos são mistos: cada um tem gente da operação e do backoffice. <b>A dor é o grupo que escolhe.</b> Não existe lista de sugestões: ela sai da rotina de vocês. Os pedidos daqui em diante falam pelo grupo, não por uma pessoa." },
+      { t: "grupoPicker" },
       { t: "cards", items: [
         { title: "Quem digita", body: "Uma pessoa preenche a ficha e conversa com o Claude no próprio computador. Os outros conduzem a discussão." },
         { title: "Quem cuida do tempo", body: "Avisa quando cada rodada acabar e puxa o grupo para a decisão." },
         { title: "Quem vai apresentar", body: "Acompanha tudo e faz o pitch de 3 minutos no fim do dia." }
       ]},
-      { t: "text", body: "O app do time não precisa resolver a área inteira. Precisa resolver <b>uma tarefa chata, de uma pessoa, num momento da semana</b>. Quanto mais específica a dor, melhor o Claude acerta a solução." },
-      { t: "compare", left: { title: "Grande demais", items: ["Um sistema para gerir todo o financeiro", "Um app de RH completo", "Uma central com tudo da produção"] }, right: { title: "Do tamanho certo", items: ["Conferir os boletos da semana contra o extrato", "Montar a escala do fim de semana a partir das folgas pedidas", "Transformar a contagem de estoque em lista de compras"] } },
+      { t: "h2", text: "Como o app de vocês vai ser avaliado" },
+      { t: "text", body: "Os outros grupos dão nota de 1 a 5 em três critérios. Escolham a dor já pensando neles." },
+      { t: "cards", items: [
+        { num: "1", title: "Pronto para usar", body: "Dá para usar amanhã, com dado real, sem precisar de quem construiu do lado?" },
+        { num: "2", title: "Escala", body: "Quem mais pode usar: só quem faz a tarefa hoje, o time todo, a empresa inteira ou até o cliente da Papila?" },
+        { num: "3", title: "Impacto", body: "Traz receita nova, reduz custo (substitui algo que a Papila paga) ou devolve horas de trabalho? Quanto, por mês?" }
+      ]},
+      { t: "callout", v: "info", title: "O norte da escolha", body: "Para cada ideia, perguntem: <b>isso gera receita nova, reduz um custo ou economiza horas de trabalho?</b> Se não fizer nenhum dos três, não é a dor certa para hoje. Se fizer mais de um, melhor ainda." },
+      { t: "h2", text: "Do tamanho certo" },
+      { t: "compare", left: { title: "Grande demais", items: ["Um sistema para gerir uma área inteira", "Um app que faz tudo da operação", "Algo que só funciona ligado ao sistema da empresa"] }, right: { title: "Do tamanho certo", items: ["Uma tarefa específica", "Feita por uma pessoa ou um papel", "Num momento claro do dia ou da semana"] } },
       { t: "h2", text: "A conversa do grupo, em 4 rodadas" },
       { t: "cards", items: [
-        { num: "3 min", title: "1. Cada um, em silêncio", body: "Anote 2 tarefas da última semana que deram trabalho demais: repetitivas, com retrabalho, de copiar e colar ou de conferir linha por linha." },
-        { num: "5 min", title: "2. Todo mundo lê", body: "Cada pessoa lê as suas em voz alta, sem debate. Juntem as que são parecidas." },
-        { num: "5 min", title: "3. Escolham uma", body: "Passem cada candidata pelas 3 perguntas do filtro abaixo. Fica a que tiver mais “sim”." },
-        { num: "7 min", title: "4. Preencham a ficha", body: "Uma pessoa digita e o grupo responde junto. Respostas curtas, do jeito que vocês falam no dia a dia." }
+        { num: "5 min", title: "1. Cada um, em silêncio", body: "Anote 2 tarefas da última semana que deram trabalho demais, custaram caro ou deixaram dinheiro na mesa. Vale da operação e do backoffice." },
+        { num: "5 min", title: "2. Todo mundo lê", body: "Cada pessoa lê as suas em voz alta, sem debate. Juntem as parecidas. Repare nas dores que cruzam operação e backoffice." },
+        { num: "7 min", title: "3. Escolham uma", body: "Passem cada candidata pelo norte e pelo filtro abaixo. Fica a que tiver mais impacto e for possível testar hoje." },
+        { num: "8 min", title: "4. Preencham a ficha", body: "Uma pessoa digita e o grupo responde junto. Respostas curtas, do jeito que vocês falam no dia a dia." }
       ]},
-      { t: "h3", text: "O filtro: a dor escolhida precisa de 3 “sim”" },
+      { t: "h3", text: "O filtro: a dor escolhida precisa de 4 “sim”" },
       { t: "checklist", key: "dor_filtro", items: [
-        { id: "frequencia", label: "Acontece toda semana, ou mais" },
-        { id: "mesa", label: "Quem faz essa tarefa está aqui no grupo e pode explicar o passo a passo" },
+        { id: "impacto", label: "Tem impacto claro: receita nova, custo que some ou horas economizadas" },
+        { id: "frequencia", label: "Acontece com frequência: toda semana, ou mais" },
+        { id: "mesa", label: "Alguém do grupo faz essa tarefa e sabe explicar o passo a passo" },
         { id: "hoje", label: "Dá para testar hoje, com um arquivo ou uma informação que já temos em mãos" }
       ]},
-      { t: "callout", v: "warning", title: "Sinais de que ficou grande demais", body: "Não cabe em uma frase. Precisa de login ou de várias pessoas usando ao mesmo tempo. Depende de ligar no sistema da empresa. Serve para “tudo” da área. Se aparecer um desses, cortem até sobrar uma tarefa só." },
+      { t: "callout", v: "warning", title: "Sinais de que ficou grande demais", body: "Não cabe em uma frase. Precisa de login ou de várias pessoas usando ao mesmo tempo. Depende de ligar no sistema da empresa. Serve para “tudo”. Se aparecer um desses, cortem até sobrar uma tarefa só." },
       { t: "h2", text: "A ficha da dor" },
-      { t: "text", body: "Quem está digitando preenche com o que o grupo decidir. Respostas curtas e concretas. Na etapa 4.2, essas respostas viram o primeiro pedido para o Claude, já em nome do time." },
+      { t: "text", body: "Quem está digitando preenche com o que o grupo decidir. Respostas curtas e concretas. Na etapa 4.2, essas respostas viram o primeiro pedido para o Claude, já em nome do grupo." },
       { t: "builder", kind: "jtbd", nopreview: true, fields: [
-        { key: "jtbd_quem", label: "1. Quem faz essa tarefa hoje? (o cargo, não o nome)", ph: "Ex.: a analista financeira" },
-        { key: "jtbd_quando", label: "2. Quando acontece?", ph: "Ex.: toda segunda de manhã, no fechamento da semana" },
-        { key: "jtbd_onde", label: "3. Onde a pessoa vai usar o app?", ph: "Ex.: no computador do escritório / no tablet da cozinha / no celular, na loja" },
-        { key: "jtbd_hoje", label: "4. Como é feito hoje, passo a passo?", ph: "Ex.: baixo o extrato do banco, abro a planilha de boletos e confiro um por um", multi: true },
-        { key: "jtbd_trava", label: "5. Onde trava, demora ou dá erro?", ph: "Ex.: conferir linha por linha leva a manhã toda e sempre passa algum boleto", multi: true },
-        { key: "jtbd_entra", label: "6. O que o time tem em mãos para começar? Separem um exemplo real para anexar no Claude", ph: "Ex.: o extrato de novembro em Excel e a planilha de boletos a pagar" },
-        { key: "jtbd_sai", label: "7. O que precisa sair pronto?", ph: "Ex.: a lista dos boletos que não batem com o extrato, com o motivo" },
-        { key: "jtbd_sucesso", label: "8. Como vamos saber que funcionou?", ph: "Ex.: rodamos com o extrato de novembro e a lista bate com a conferência feita à mão" },
-        { key: "jtbd_fora", label: "9. O que fica de fora desta primeira versão?", ph: "Ex.: pagar boleto, emitir nota, falar com o banco", multi: true }
+        { key: "jtbd_quem", label: "1. Quem faz essa tarefa hoje?", ph: "O cargo ou a função, não o nome" },
+        { key: "jtbd_quando", label: "2. Quando acontece?", ph: "Dia, horário e com que frequência" },
+        { key: "jtbd_onde", label: "3. Onde a pessoa vai usar o app?", ph: "Computador, tablet ou celular, e em que lugar" },
+        { key: "jtbd_hoje", label: "4. Como é feito hoje, passo a passo?", ph: "Cada passo, na ordem em que acontece hoje", multi: true },
+        { key: "jtbd_trava", label: "5. Onde trava, demora ou dá erro?", ph: "O ponto exato em que perde tempo, dá erro ou gera retrabalho", multi: true },
+        { key: "jtbd_entra", label: "6. O que o grupo tem em mãos para começar? Separem um exemplo real para anexar no Claude", ph: "Planilha, print, foto, relatório: o que existe hoje" },
+        { key: "jtbd_sai", label: "7. O que precisa sair pronto?", ph: "O resultado que precisa estar pronto no final" },
+        { key: "jtbd_impacto", label: "8. Qual é o impacto? Receita nova, custo que deixa de existir ou horas economizadas. Façam a conta por mês", ph: "O tipo de impacto e a conta, com os números que vocês conhecem", multi: true },
+        { key: "jtbd_escala", label: "9. Quem mais poderia usar depois?", ph: "Só quem faz hoje, o time todo, as lojas, a empresa inteira ou o cliente" },
+        { key: "jtbd_sucesso", label: "10. Como vamos saber que funcionou?", ph: "O teste que prova que deu certo" },
+        { key: "jtbd_fora", label: "11. O que fica de fora desta primeira versão?", ph: "O que o grupo decidiu deixar para depois", multi: true }
       ]},
-      { t: "callout", v: "info", title: "Travaram na discussão?", body: "Completem em voz alta: “Toda semana eu perco tempo com ______ e, se isso saísse pronto, eu ______.” Quem completar mais rápido provavelmente achou a dor." },
+      { t: "callout", v: "info", title: "Travaram na discussão?", body: "Completem em voz alta: “Toda semana a gente perde tempo (ou dinheiro) com ______ e, se isso saísse pronto, a gente ______.” Quem completar mais rápido provavelmente achou a dor." },
       { t: "callout", v: "success", title: "O que vem agora", body: "Na 4.2 vocês mandam a ficha para o Claude, respondem às perguntas dele em grupo e recebem a primeira versão do app funcionando ao lado da conversa. Isso se chama Artifact. Na 4.3, vocês melhoram essa versão." }
     ]},
-    { id: "artifacts-na-pratica", num: "4.2", title: "O primeiro pedido: a v1", sub: "Em grupo · 15 min · um computador por área", content: [
-      { t: "text", body: "A ficha da etapa 4.1 virou o pedido abaixo, já em nome do time. O Claude não vai construir de cara: primeiro ele faz até 5 perguntas, o time responde junto, ele mostra o plano e só então monta a v1." },
+    { id: "artifacts-na-pratica", num: "4.2", title: "O primeiro pedido: a v1", sub: "Em grupo · 15 min · um computador por grupo", content: [
+      { t: "text", body: "A ficha da etapa 4.1 virou o pedido abaixo, já em nome do grupo. O Claude não vai construir de cara: primeiro ele faz até 5 perguntas, o grupo responde junto, ele mostra o plano e só então monta a v1." },
       { t: "steps", items: [
         "<b>Abram uma conversa nova</b> no computador de quem preencheu a ficha e anexem três arquivos: o exemplo real (planilha, print ou foto do papel de hoje), o logo da Papila e uma referência visual da marca.",
         "<b>Copiem e colem o pedido</b> abaixo e enviem.",
@@ -958,10 +971,10 @@ const J = [
         { id: "foco", label: "Resolve a dor da ficha, e só ela" }
       ]},
       { t: "callout", v: "info", title: "Não bateu tudo?", body: "Normal. A v1 é o ponto de partida. Os ajustes ficam para a etapa 4.3." },
-      { t: "planb" }
+      { t: "callout", v: "info", title: "Ainda sem dor definida?", body: "Voltem à etapa 4.1 e passem as candidatas pelo norte: receita, custo ou horas. A dor precisa sair do grupo." }
     ]},
     { id: "missao", num: "4.3", title: "Melhorem a v1", sub: "Em grupo · 60 min · rodadas curtas de teste e ajuste", content: [
-      { t: "text", body: "Agora é melhorar em rodadas: o time testa, escolhe <b>um</b> ajuste, pede, testa de novo. Quem não está digitando usa o app como se fosse o dia a dia e aponta o que atrapalha." },
+      { t: "text", body: "Agora é melhorar em rodadas: o grupo testa, escolhe <b>um</b> ajuste, pede, testa de novo. Quem não está digitando usa o app como se fosse o dia a dia e aponta o que atrapalha." },
       { t: "cards", items: [
         { title: "Um ajuste por vez", body: "Pedidos curtos e específicos funcionam melhor que uma lista de 10 mudanças." },
         { title: "Quebrou? Cole o erro", body: "Copiem a mensagem de erro e peçam a correção, sem mudar o resto." },
@@ -970,18 +983,21 @@ const J = [
       ]},
       { t: "prompt", label: "Ajustes que funcionam", code: "Escolham um e adaptem. Um por vez:\n\n- O campo [qual] precisa aceitar [o quê]. Ajuste só isso.\n- Deixe a tela principal mais simples para usar no [celular / tablet / computador].\n- Conferimos à mão e o resultado de [qual caso] deveria ser [valor]. Revise a conta e mostre a fórmula.\n- Adicione um botão para [exportar em CSV / imprimir / copiar o resultado].\n- Apareceu este erro: [cole a mensagem]. Corrija sem mudar o resto.\n- Explique em 3 linhas como usar o app, para colocarmos no topo da tela.", raw: true },
       { t: "h2", text: "Pronto para o pitch quando" },
+      { t: "text", body: "Os mesmos três critérios da votação:" },
       { t: "checklist", key: "v2_pronto", items: [
-        { id: "outro", label: "Alguém que não digitou consegue usar sem ajuda" },
-        { id: "teste", label: "Passou no teste da pergunta 8 da ficha" },
-        { id: "dor", label: "Sabemos explicar a dor e o ganho em uma frase" },
-        { id: "proximo", label: "Temos claro qual seria o próximo ajuste" }
+        { id: "outro", label: "Pronto para usar: alguém que não construiu usa sem ajuda, com dado real" },
+        { id: "teste", label: "Pronto para usar: passou no teste que o grupo definiu na ficha" },
+        { id: "escala", label: "Escala: sabemos dizer quem mais pode usar, do time ao cliente" },
+        { id: "impacto", label: "Impacto: temos a conta de receita, custo ou horas por mês" }
       ]},
-      { t: "h2", text: "Registro do time" },
-      { t: "teamlog" },
+      { t: "h2", text: "Registro do grupo" },
+      { t: "field", key: "g_link", label: "Link do app (se publicado)", ph: "https://claude.ai/..." },
+      { t: "field", key: "g_funciona", label: "O que já funciona", multi: true },
+      { t: "field", key: "g_proximo", label: "Próximo ajuste", multi: true },
       { t: "callout", v: "success", title: "Antes do pitch", body: "Passem pela etapa 4.4: o Claude audita o app, vocês conferem à mão e corrigem o que for grave. É também lá que fica o checklist antes de compartilhar o link." }
     ]},
     { id: "seguranca", num: "4.4", title: "Revisão final: auditem o app", sub: "Em grupo · 15 min · antes do pitch e antes de compartilhar", content: [
-      { t: "text", body: "Quem construiu o app foi o Claude. Agora ele vira revisor: confere as contas, inventa casos que podem quebrar, olha o código e os dados. O time confere à mão e decide o que corrigir." },
+      { t: "text", body: "Quem construiu o app foi o Claude. Agora ele vira revisor: confere as contas, inventa casos que podem quebrar, olha o código e os dados. O grupo confere à mão e decide o que corrigir." },
       { t: "steps", items: [
         "<b>Na mesma conversa do app</b>, colem o pedido de auditoria abaixo.",
         "<b>Leiam a tabela de problemas juntos</b> e escolham o que corrigir. Comecem pelos de gravidade alta.",
@@ -990,7 +1006,7 @@ const J = [
       ]},
       { t: "auditprompt" },
       { t: "prompt", label: "Depois da auditoria · pedido de correção", code: "Corrija os problemas de gravidade alta e média da tabela, um de cada vez, sem mudar o que já funciona.\n\nNo fim, liste o que mudou e rode de novo todos os casos de teste, mostrando o resultado esperado e o resultado do app lado a lado.", raw: true, team: true },
-      { t: "h2", text: "Conferência do time" },
+      { t: "h2", text: "Conferência do grupo" },
       { t: "checklist", key: "audit_check", items: [
         { id: "casos", label: "Conferimos à mão pelo menos 3 casos de teste e bateram" },
         { id: "quebra", label: "Testamos um campo vazio e um número com vírgula, e o app não quebrou" },
@@ -1006,50 +1022,33 @@ const J = [
       ]}
     ]}
   ]},
-  { id: "bloco-5", day: "Dia 2 · 03/12", num: "05", title: "Agentes e o que vem a seguir", steps: [
-    { id: "agentes", num: "5.1", title: "Do assistente ao agente", sub: "Quando o Claude deixa de só responder e passa a fazer", content: [
-      { t: "compare", left: { title: "Assistente", items: ["Você pergunta, ele responde", "Trabalha com o que está na conversa e no projeto", "Você executa o próximo passo"] }, right: { title: "Agente", items: ["Recebe um objetivo e planeja os passos", "Usa ferramentas: lê arquivos, busca, preenche, envia", "Executa e te mostra o resultado para aprovar"] } },
-      { t: "h2", text: "Onde isso já aparece no Claude" },
-      { t: "cards", items: [
-        { title: "Conectores que agem", body: "Com os conectores da etapa 3.2, o Claude deixa de só ler: cria um rascunho de e-mail, marca um evento, atualiza um documento. Você aprova antes." },
-        { title: "Pesquisa", body: "O Claude faz várias buscas, lê as fontes e entrega um relatório com links. Bom para estudar mercado, fornecedor ou tendência." },
-        { title: "Claude Cowork", body: "No app de desktop, recebe uma tarefa com arquivos e pastas e trabalha nela: organiza, cruza planilhas, monta documentos." },
-        { title: "Claude in Chrome e no Excel", body: "Ajuda direto onde o trabalho acontece: navega e preenche formulários no navegador, ou monta fórmulas e análises na planilha." }
-      ]},
-      { t: "callout", v: "warning", body: "Agente que age também pode errar agindo. Comece com tarefas de leitura e rascunho, e mantenha a aprovação humana antes de enviar, pagar ou apagar qualquer coisa." },
-      { t: "h2", text: "A escada" },
-      { t: "stairs", items: [
-        { title: "Prompt", body: "Você escreve, a IA responde.", m: true },
-        { title: "Assistente", body: "Projeto com instruções e conhecimento.", m: true },
-        { title: "App", body: "Artifact que outras pessoas usam.", m: true },
-        { title: "Agente", body: "Recebe um objetivo e executa passos com ferramentas.", m: false },
-        { title: "Time de agentes", body: "Vários agentes especialistas trabalhando juntos.", m: false }
-      ], message: "Hoje vocês subiram os três primeiros degraus. Os próximos já estão no alcance de quem domina esses três." },
-      { t: "field", key: "agente_ideia", label: "Que tarefa repetitiva da área o time entregaria para um agente?", ph: "Ex.: toda manhã ler os pedidos de compra das lojas, consolidar por fornecedor e deixar o e-mail pronto para o time aprovar", multi: true }
-    ]}
-  ]},
-  { id: "encerramento", day: "Dia 2 · 03/12", num: "06", title: "Apresentação e premiação", steps: [
-    { id: "pitch", num: "6.1", title: "Pitch de 3 minutos", sub: "Cada área apresenta o que construiu", content: [
+  { id: "encerramento", day: "Dia 2 · 03/12", num: "05", title: "Apresentação e premiação", steps: [
+    { id: "pitch", num: "5.1", title: "Pitch de 3 minutos", sub: "Cada grupo apresenta o que construiu", content: [
       { t: "steps", items: [
-        "<b>A dor</b> (30 s): o que acontece hoje, com quem e quanto custa.",
-        "<b>Quem usa</b> (15 s): a pessoa e o momento do dia.",
-        "<b>Demo</b> (90 s): mostre o app funcionando com dados de exemplo.",
-        "<b>Resultado esperado</b> (30 s): o que muda na rotina se isso for usado.",
+        "<b>A dor</b> (30 s): o que acontece hoje, com quem e com que frequência.",
+        "<b>Demo</b> (75 s): mostrem o app funcionando com dado real. É o critério <b>pronto para usar</b>.",
+        "<b>Impacto</b> (30 s): receita nova, custo que some ou horas economizadas, com a conta por mês.",
+        "<b>Escala</b> (30 s): quem mais pode usar, do time à empresa inteira ou ao cliente.",
         "<b>Próximo passo</b> (15 s): o que falta para usar de verdade e quem cuida."
       ]},
       { t: "timer", minutes: 3 },
-      { t: "field", key: "pitch_notas", label: "Notas do pitch do nosso time", multi: true }
+      { t: "field", key: "pitch_notas", label: "Notas do pitch do grupo", multi: true }
     ]},
-    { id: "votacao", num: "6.2", title: "Ficha de votação", sub: "Avalie cada área de 1 a 5 em cada critério", content: [
-      { t: "text", body: "Preencha enquanto as áreas apresentam. Suas notas vão direto para o painel dos facilitadores, que soma a votação ao vivo. A sua própria área fica de fora." },
+    { id: "votacao", num: "5.2", title: "Ficha de votação", sub: "Avalie cada grupo de 1 a 5 em cada critério", content: [
+      { t: "text", body: "Preencha enquanto os grupos apresentam. Suas notas vão direto para o painel dos facilitadores, que soma a votação ao vivo. O seu próprio grupo fica de fora (escolha o grupo na etapa 4.1)." },
+      { t: "cards", items: [
+        { title: "Pronto para usar", body: "1: só uma ideia na tela. 5: dá para usar amanhã, com dado real, sem ajuda." },
+        { title: "Escala", body: "1: serve só para quem construiu. 5: serve para a empresa inteira ou para o cliente." },
+        { title: "Impacto", body: "1: ganho difícil de medir. 5: receita, custo ou horas claros, com a conta mostrada." }
+      ]},
       { t: "score" },
-      { t: "callout", body: "Critérios com o mesmo peso. Se o time quiser dar mais peso a algum, combine antes das apresentações." }
+      { t: "callout", body: "Os três critérios têm o mesmo peso." }
     ]},
-    { id: "certificado", num: "6.3", title: "Encerramento e certificado", sub: "O que você construiu nesses dois dias", content: [
+    { id: "certificado", num: "5.3", title: "Encerramento e certificado", sub: "O que você construiu nesses dois dias", content: [
       { t: "reflection", fields: [
         { key: "r2_construi", label: "O que eu construí" },
         { key: "r2_semana", label: "O que vou usar já na semana que vem" },
-        { key: "r2_proximo", label: "O próximo app ou agente que quero criar" }
+        { key: "r2_proximo", label: "O próximo app que quero criar" }
       ]},
       { t: "summary" }
     ]}
@@ -1248,7 +1247,7 @@ const Cert = (() => {
     // conteúdo programático
     ctx.fillStyle = MUTED; ctx.font = F(600, 24, "g"); sp(ctx, 4); ctx.fillText("CONTEÚDO", X, 1318); sp(ctx, 0);
     ctx.fillStyle = "#33322E"; ctx.font = F(400, 32, "g");
-    wrap(ctx, "Contexto e arquitetura de pedidos  ·  Conectores e fontes de dados  ·  Skills e projetos  ·  Agentes de IA  ·  Apps com Artifacts", MAXW).forEach((l, i) => ctx.fillText(l, X, 1370 + i * 46));
+    wrap(ctx, "Contexto e arquitetura de pedidos  ·  Conectores e fontes de dados  ·  Skills e projetos  ·  Apps com Artifacts", MAXW).forEach((l, i) => ctx.fillText(l, X, 1370 + i * 46));
     // assinatura
     const sy = 1560;
     ctx.save(); ctx.fillStyle = "#1B2A4A"; ctx.font = '400 128px "TkSig", "Brush Script MT", cursive'; sp(ctx, 0);
@@ -1315,9 +1314,8 @@ function personalize(code) {
   if (dor) out = out.split("[a dor da sua área]").join(dor).split("[tarefa que se repete na minha área]").join("resolver esta dor da minha área" + (area ? " (" + area + ")" : "") + ": " + dor);
   return out;
 }
-function areaCtx(areaId) {
-  const id = areaId || S.area; if (!id) return "";
-  return "Somos o time de " + areaNome(id) + " da Papila Deli, uma rede de restaurantes de comida saudável e rápida em São Paulo. Estamos trabalhando em grupo e este pedido fala pela área inteira, não por uma pessoa.";
+function areaCtx() {
+  return "Somos um grupo da Papila Deli, uma rede de restaurantes de comida saudável e rápida em São Paulo, com pessoas da operação e do backoffice. Este pedido fala pelo grupo, não por uma pessoa.";
 }
 function perfilCtx(areaId) {
   const cargo = fv("cargo").trim(), dor = dorTxt();
@@ -1330,14 +1328,14 @@ function perfilCtx(areaId) {
 const TPL = {
   audit: () => {
     const onde = fv("jtbd_onde").trim() || "[computador, tablet ou celular]";
-    return `Antes de usarmos o app de verdade, faça uma revisão completa da versão atual do artifact. Você agora é um revisor exigente: procure problemas, não elogios.\n\n1. CÁLCULOS E REGRAS\nListe cada cálculo ou regra que o app faz, em linguagem simples, com a fórmula. Para cada um, crie 2 casos de teste com valores fáceis de conferir à mão e o resultado esperado.\n\n2. TESTE COM O NOSSO EXEMPLO\nUse o arquivo de exemplo que anexamos e diga se o resultado do app faz sentido. Aponte qualquer linha que o app ignora ou lê errado.\n\n3. CASOS QUE PODEM QUEBRAR\nDiga o que o app faz hoje com: campo vazio, número com vírgula (12,50), valor zero ou negativo, texto onde deveria ter número, data em outro formato, uma lista muito grande e um arquivo com coluna faltando ou com outro nome.\n\n4. CÓDIGO\nProcure erros de lógica, arredondamento errado, dados que não ficam salvos ao recarregar, botões que não fazem nada e mensagens de erro técnicas ou em inglês.\n\n5. DADOS E SEGURANÇA\nAponte qualquer dado pessoal (CPF, telefone, salário, dados de cliente) no app ou nos exemplos, e qualquer número inventado que não esteja marcado como EXEMPLO.\n\n6. USO NO DIA A DIA\nO app vai ser usado ${onde.replace(/[.\s]+$/, "").replace(/^No /, "no ").replace(/^Na /, "na ")}. Diga onde alguém que nunca viu o app pode se confundir.\n\nENTREGA\nUma tabela com: problema, gravidade (alta, média ou baixa) e como corrigir. Depois, a lista dos casos de teste para conferirmos à mão.\n\nNão altere o app ainda. Espere o time escolher o que corrigir.`;
+    return `Antes de usarmos o app de verdade, faça uma revisão completa da versão atual do artifact. Você agora é um revisor exigente: procure problemas, não elogios.\n\n1. CÁLCULOS E REGRAS\nListe cada cálculo ou regra que o app faz, em linguagem simples, com a fórmula. Para cada um, crie 2 casos de teste com valores fáceis de conferir à mão e o resultado esperado.\n\n2. TESTE COM O NOSSO EXEMPLO\nUse o arquivo de exemplo que anexamos e diga se o resultado do app faz sentido. Aponte qualquer linha que o app ignora ou lê errado.\n\n3. CASOS QUE PODEM QUEBRAR\nDiga o que o app faz hoje com: campo vazio, número com vírgula (12,50), valor zero ou negativo, texto onde deveria ter número, data em outro formato, uma lista muito grande e um arquivo com coluna faltando ou com outro nome.\n\n4. CÓDIGO\nProcure erros de lógica, arredondamento errado, dados que não ficam salvos ao recarregar, botões que não fazem nada e mensagens de erro técnicas ou em inglês.\n\n5. DADOS E SEGURANÇA\nAponte qualquer dado pessoal (CPF, telefone, salário, dados de cliente) no app ou nos exemplos, e qualquer número inventado que não esteja marcado como EXEMPLO.\n\n6. USO NO DIA A DIA\nO app vai ser usado ${onde.replace(/[.\s]+$/, "").replace(/^No /, "no ").replace(/^Na /, "na ")}. Diga onde alguém que nunca viu o app pode se confundir.\n\nENTREGA\nUma tabela com: problema, gravidade (alta, média ou baixa) e como corrigir. Depois, a lista dos casos de teste para conferirmos à mão.\n\nNão altere o app ainda. Espere o grupo escolher o que corrigir.`;
   },
   jtbd: () => {
     const g = (k, ph) => fv(k).trim() || ph; const ctx = areaCtx();
     const lc = t => t ? t.charAt(0).toLowerCase() + t.slice(1).replace(/[.\s]+$/, "") : t;
     const frase = (fv("jtbd_quando").trim() && fv("jtbd_quem").trim() && fv("jtbd_sai").trim())
-      ? `A DOR DO NOSSO TIME EM UMA FRASE\n${fv("jtbd_quando").trim().replace(/[.\s]+$/, "")}, ${lc(fv("jtbd_quem").trim())} precisa de: ${lc(fv("jtbd_sai").trim())}.\n\n` : "";
-    return `${ctx ? ctx + "\n\n" : ""}${frase}Queremos criar a primeira versão (v1) de um app simples, como um artifact, que resolva UMA dor específica da nossa área. Não é um sistema completo.\n\nQUEM USA NO NOSSO TIME\n${g("jtbd_quem", "[quem faz essa tarefa hoje]")}\n\nQUANDO USA\n${g("jtbd_quando", "[quando acontece]")}\n\nONDE USA\n${g("jtbd_onde", "[computador, tablet ou celular]")}\n\nCOMO É FEITO HOJE\n${g("jtbd_hoje", "[o passo a passo de hoje]")}\n\nONDE TRAVA\n${g("jtbd_trava", "[onde demora ou dá erro]")}\n\nO QUE ENTRA NO APP\n${g("jtbd_entra", "[o arquivo ou a informação que o time tem em mãos]")}\nSe anexamos um arquivo nesta conversa, ele é um exemplo real: use-o para entender o formato dos dados.\n\nO QUE O APP ENTREGA\n${g("jtbd_sai", "[o que precisa sair pronto]")}\n\nCOMO VAMOS SABER QUE FUNCIONOU\n${g("jtbd_sucesso", "[o teste que o time vai fazer]")}\n\nFORA DA V1\n${g("jtbd_fora", "[o que o time decidiu deixar para depois]")}\n\nIDENTIDADE VISUAL\nVamos anexar o logo da Papila Deli e uma referência visual da marca (print do site, de um post ou do cardápio). Use o logo no topo e tire as cores e o estilo da referência. Se não houver anexo, pergunte sobre o visual entre as suas perguntas.\n\nREGRAS DA V1\n- Resolva só essa dor. Sem login, sem cadastro de usuários e sem integração com outros sistemas.\n- Uma tela principal, simples, para alguém usar sem treinamento.\n- Não invente dados. Se precisar de exemplos, marque como EXEMPLO.\n- Salve o que digitarmos, para não perder ao recarregar.\n- Textos em português do Brasil.\n\nCOMO QUEREMOS TRABALHAR\n1. Antes de construir, faça no máximo 5 perguntas sobre o que falta para a v1, todas de uma vez. Em cada uma, sugira 2 ou 3 opções de resposta, para o time só escolher.\n2. Depois das nossas respostas, mostre o plano da v1 em até 5 linhas: telas, campos e cálculos.\n3. Só construa depois do nosso ok.\n\nComece agora pelo passo 1. Não construa nada ainda.`;
+      ? `A DOR DO GRUPO EM UMA FRASE\n${fv("jtbd_quando").trim().replace(/[.\s]+$/, "")}, ${lc(fv("jtbd_quem").trim())} precisa de: ${lc(fv("jtbd_sai").trim())}.\n\n` : "";
+    return `${ctx ? ctx + "\n\n" : ""}${frase}Queremos criar a primeira versão (v1) de um app simples, como um artifact, que resolva UMA dor específica. Não é um sistema completo.\n\nQUEM USA HOJE\n${g("jtbd_quem", "[quem faz essa tarefa hoje]")}\n\nQUANDO USA\n${g("jtbd_quando", "[quando acontece]")}\n\nONDE USA\n${g("jtbd_onde", "[computador, tablet ou celular]")}\n\nCOMO É FEITO HOJE\n${g("jtbd_hoje", "[o passo a passo de hoje]")}\n\nONDE TRAVA\n${g("jtbd_trava", "[onde demora ou dá erro]")}\n\nO QUE ENTRA NO APP\n${g("jtbd_entra", "[o arquivo ou a informação que o grupo tem em mãos]")}\nSe anexamos um arquivo nesta conversa, ele é um exemplo real: use-o para entender o formato dos dados.\n\nO QUE O APP ENTREGA\n${g("jtbd_sai", "[o que precisa sair pronto]")}\n\nIMPACTO ESPERADO\n${g("jtbd_impacto", "[receita nova, custo que some ou horas economizadas, por mês]")}\n\nQUEM MAIS PODE USAR DEPOIS\n${g("jtbd_escala", "[só quem faz hoje, o time, a empresa ou o cliente]")}\nPense nisso no desenho, mas a v1 é só para quem usa hoje.\n\nCOMO VAMOS SABER QUE FUNCIONOU\n${g("jtbd_sucesso", "[o teste que o grupo vai fazer]")}\n\nFORA DA V1\n${g("jtbd_fora", "[o que o grupo decidiu deixar para depois]")}\n\nIDENTIDADE VISUAL\nVamos anexar o logo da Papila Deli e uma referência visual da marca (print do site, de um post ou do cardápio). Use o logo no topo e tire as cores e o estilo da referência. Se não houver anexo, pergunte sobre o visual entre as suas perguntas.\n\nREGRAS DA V1\n- Resolva só essa dor. Sem login, sem cadastro de usuários e sem integração com outros sistemas.\n- Uma tela principal, simples, para alguém usar sem treinamento.\n- Não invente dados. Se precisar de exemplos, marque como EXEMPLO.\n- Salve o que digitarmos, para não perder ao recarregar.\n- Textos em português do Brasil.\n\nCOMO QUEREMOS TRABALHAR\n1. Antes de construir, faça no máximo 5 perguntas sobre o que falta para a v1, todas de uma vez. Em cada uma, sugira 2 ou 3 opções de resposta, para o grupo só escolher.\n2. Depois das nossas respostas, mostre o plano da v1 em até 5 linhas: telas, campos e cálculos.\n3. Só construa depois do nosso ok.\n\nComece agora pelo passo 1. Não construa nada ainda.`;
   },
 
   ctf: () => `PAPEL\n${fv("ctf_p") || "[quem a IA deve ser]"}\n\nCONTEXTO\n${fv("ctf_c") || perfilCtx() || "[quem é você, a situação, para quem é]"}\n\nMATERIAL\n${fv("ctf_m") || "[dados, arquivos ou um exemplo do que é bom]"}\n\nOBJETIVO\n${fv("ctf_o") || "[o que seria um bom resultado]"}\n\nREGRAS\n${fv("ctf_r") || "[o que não fazer, tom, regras da casa]"}\n\nENTREGA\n${fv("ctf_t") || "[o que fazer e como entregar]"}\n\nAntes de responder, me faça as perguntas que faltarem.`,
@@ -1354,13 +1352,9 @@ const LABELS = (() => {
     if (b.t === "reflection" || b.t === "builder") b.fields.forEach(f => add(f.key, f.label, s));
     if (b.t === "rewrite") { add(b.key + "_ctf", b.title + ": minha versão com contexto", s); add(b.key + "_res", b.title + ": resultado do Claude", s); }
     if (b.t === "areaPicker") add("nome", "Nome", s);
+    if (b.t === "grupoPicker") add("g_nome", "Nome do app do grupo", s);
   }));
-  AREAS.forEach(a => {
-    const s = STEPS[findIdx("missao")].s;
-    add("m_link_" + a.id, "App do time (" + a.nome + "): link", s);
-    add("m_funciona_" + a.id, "App do time (" + a.nome + "): o que funciona", s);
-    add("m_proximo_" + a.id, "App do time (" + a.nome + "): próximo ajuste", s);
-  });
+  add("grupo", "Grupo", STEPS[findIdx("vibe-coding")].s);
   return out;
 })();
 function buildMarkdown(st) {
@@ -1515,7 +1509,7 @@ const R = {
   h2: b => `<h2>${esc(b.text)}</h2>`,
   h3: b => `<h3>${esc(b.text)}</h3>`,
   callout: b => `<div class="callout ${b.v || ""}">${b.title ? `<b class="t">${esc(b.title)}</b>` : ""}<p>${b.body}</p></div>`,
-  prompt: b => { const code = b.raw ? b.code : personalize(b.code); const lbl = (b.label || "Prompt") + (b.team ? " · em nome do time" : (code !== b.code || b.perso ? " · personalizado com o seu perfil" : "")); return `<div class="code"><div class="bar2"><span>${esc(lbl)}</span>${copyBtn(code)}</div><pre tabindex="0">${esc(code)}</pre></div>`; },
+  prompt: b => { const code = b.raw ? b.code : personalize(b.code); const lbl = (b.label || "Prompt") + (b.team ? " · em nome do grupo" : (code !== b.code || b.perso ? " · personalizado com o seu perfil" : "")); return `<div class="code"><div class="bar2"><span>${esc(lbl)}</span>${copyBtn(code)}</div><pre tabindex="0">${esc(code)}</pre></div>`; },
   steps: b => `<ol class="steps">${b.items.map(i => `<li>${i}</li>`).join("")}</ol>`,
   cards: b => `<div class="grid ${b.items.length <= 2 ? "c2" : ""}">${b.items.map(i => `<div class="tile">${i.num ? `<div class="num">${esc(i.num)}</div>` : ""}<h4>${esc(i.title)}</h4><p>${i.body}</p></div>`).join("")}</div>`,
   compare: b => `<div class="cmp"><div class="tile"><h4>${esc(b.left.title)}</h4><ul>${b.left.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul></div><div class="tile r"><h4>${esc(b.right.title)}</h4><ul>${b.right.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul></div></div>`,
@@ -1551,9 +1545,9 @@ const R = {
   auditprompt: () => R.prompt({ label: "Pedido de auditoria", code: TPL.audit(), raw: true, team: true }),
   planb: () => `<details class="acc" style="margin-top:28px"><summary>Plano B: o time não chegou a uma dor? Usem o app sugerido da área</summary><div class="in"><p class="muted" style="margin:0 0 14px">Só para quem não fechou a ficha na 4.1. A sugestão foi pensada para uma dor comum da operação e também segue o fluxo de perguntas, plano e v1.</p>${R.missions()}</div></details>`,
   ownprompt: () => {
-    const keys = ["jtbd_quem", "jtbd_quando", "jtbd_onde", "jtbd_hoje", "jtbd_trava", "jtbd_entra", "jtbd_sai", "jtbd_sucesso", "jtbd_fora"];
+    const keys = ["jtbd_quem", "jtbd_quando", "jtbd_onde", "jtbd_hoje", "jtbd_trava", "jtbd_entra", "jtbd_sai", "jtbd_impacto", "jtbd_escala", "jtbd_sucesso", "jtbd_fora"];
     const n = keys.filter(k => fv(k).trim()).length;
-    const aviso = n === keys.length ? `<div class="callout success" style="margin-bottom:14px"><p><b>Pedido montado com as 9 respostas da ficha da 4.1.</b> A identidade visual vem pelos anexos: não esqueçam o logo e a referência da marca.</p></div>`
+    const aviso = n === keys.length ? `<div class="callout success" style="margin-bottom:14px"><p><b>Pedido montado com todas as respostas da ficha da 4.1.</b> A identidade visual vem pelos anexos: não esqueçam o logo e a referência da marca.</p></div>`
       : `<div class="callout warning" style="margin-bottom:14px"><p><b>Ficha da 4.1: ${n} de ${keys.length} respostas.</b> O que estiver entre colchetes no pedido ainda falta. Completem na <a href="#vibe-coding">etapa 4.1</a> ou escrevam direto no Claude antes de enviar. A ficha fica salva no aparelho de quem a preencheu.</p></div>`;
     return `${aviso}${previewHTML("jtbd")}<div style="margin-top:12px">${R.link({ href: "https://claude.ai/new", label: "Abrir conversa nova no Claude", desc: "Anexe os arquivos, cole o pedido e responda às perguntas" })}</div>`;
   },
@@ -1579,13 +1573,15 @@ const R = {
   timer: () => `<div class="card timer"><div class="tag">Cronômetro do pitch</div><div class="clock ${T.left < 0 ? "late" : ""}" id="clock" role="timer" aria-live="off">${fmt(T.left)}</div><div class="row"><button class="btn" data-timer="start">${T.run ? "Pausar" : "Iniciar"}</button><button class="btn ghost" data-timer="reset">Reiniciar</button></div><p class="muted" style="margin:10px 0 0;font-size:14px">Fica vermelho quando passa de 3 minutos.</p></div>`,
   reflection: b => `<div style="display:grid;gap:14px">${b.fields.map(f => fieldHTML({ key: f.key, label: f.label, multi: true })).join("")}</div>`,
   areaPicker: () => `<div class="card" id="perfil"><div class="tag">Seu perfil</div><div style="margin:8px 0 18px">${fieldHTML({ key: "nome", label: "Seu nome (vai no certificado)", ph: "Nome e sobrenome" })}</div><div style="margin:0 0 18px">${fieldHTML({ key: "cargo", label: "Seu cargo ou função", ph: "Ex.: analista financeira, gerente de loja, coordenador de RH" })}</div><div class="f"><span id="areaLbl">Sua área</span></div><div class="areas" role="radiogroup" aria-labelledby="areaLbl" style="margin-top:8px">${AREAS.map(a => `<button class="areabtn ${S.area === a.id ? "on" : ""}" role="radio" data-area="${a.id}" aria-checked="${S.area === a.id}"><b>${esc(a.nome)}</b><small>${esc(a.dor)}</small></button>`).join("")}</div>${S.area && fv("nome") ? `<div class="callout success" style="margin-top:16px"><p>Pronto, ${esc(fv("nome").split(" ")[0])}. Você está em <b>${esc(areaNome(S.area))}</b>.</p></div>` : ""}</div>`,
+  grupoPicker: () => `<div class="card"><div class="tag">Seu grupo</div><div class="f" style="margin-top:8px"><span id="grupoLbl">Em qual grupo você está?</span></div><div class="areas" role="radiogroup" aria-labelledby="grupoLbl" style="margin-top:8px">${GRUPOS.map(g => `<button class="areabtn ${fv("grupo") === g.id ? "on" : ""}" role="radio" data-grupo="${g.id}" aria-checked="${fv("grupo") === g.id}"><b>${esc(g.nome)}</b></button>`).join("")}</div><div style="margin-top:16px">${fieldHTML({ key: "g_nome", label: "Nome do app do grupo (aparece no pitch)", ph: "Escolham depois de definir a dor" })}</div></div>`,
   score: () => {
     const sc = S.c.votos || {};
-    const tot = AREAS.map(a => ({ a, t: CRITERIOS.reduce((s, c) => s + (Number(sc[a.id + "_" + c.id]) || 0), 0), n: CRITERIOS.filter(c => sc[a.id + "_" + c.id]).length }));
+    const meu = fv("grupo");
+    const tot = GRUPOS.map(a => ({ a, t: CRITERIOS.reduce((s, c) => s + (Number(sc[a.id + "_" + c.id]) || 0), 0), n: CRITERIOS.filter(c => sc[a.id + "_" + c.id]).length }));
     const max = CRITERIOS.length * 5;
     const opts = (k, dis) => `<select data-score="${k}" aria-label="Nota" ${dis ? "disabled" : ""}><option value="">–</option>${[1, 2, 3, 4, 5].map(n => `<option ${String(sc[k]) === String(n) ? "selected" : ""}>${n}</option>`).join("")}</select>`;
-    const ranked = tot.filter(r => r.a.id !== S.area).sort((x, y) => y.t - x.t);
-    return `<div class="tbl score"><table><caption class="sr">Notas de 1 a 5 por área e critério</caption><thead><tr><th scope="col">Área</th>${CRITERIOS.map(c => `<th scope="col">${esc(c.nome)}</th>`).join("")}<th scope="col">Total</th></tr></thead><tbody>${tot.map(r => { const own = r.a.id === S.area; return `<tr class="${own ? "own" : ""}"><th scope="row">${esc(r.a.nome)}${own ? `<small class="muted" style="display:block;font-weight:500">sua área, sem voto</small>` : ""}</th>${CRITERIOS.map(c => `<td>${opts(r.a.id + "_" + c.id, own)}</td>`).join("")}<td><b>${own ? "–" : r.t}</b></td></tr>`; }).join("")}</tbody></table></div>
+    const ranked = tot.filter(r => r.a.id !== meu).sort((x, y) => y.t - x.t);
+    return `<div class="tbl score"><table><caption class="sr">Notas de 1 a 5 por grupo e critério</caption><thead><tr><th scope="col">Grupo</th>${CRITERIOS.map(c => `<th scope="col">${esc(c.nome)}</th>`).join("")}<th scope="col">Total</th></tr></thead><tbody>${tot.map(r => { const own = r.a.id === meu; return `<tr class="${own ? "own" : ""}"><th scope="row">${esc(r.a.nome)}${own ? `<small class="muted" style="display:block;font-weight:500">seu grupo, sem voto</small>` : ""}</th>${CRITERIOS.map(c => `<td>${opts(r.a.id + "_" + c.id, own)}</td>`).join("")}<td><b>${own ? "–" : r.t}</b></td></tr>`; }).join("")}</tbody></table></div>
     <h3>Seu ranking</h3><div class="rank">${ranked.map(r => `<div class="rw"><span>${esc(r.a.nome)}</span><span class="tr" aria-hidden="true"><i style="width:${(r.t / max) * 100}%"></i></span><b>${r.t}/${max}</b></div>`).join("")}</div>`;
   },
   summary: () => {
@@ -1603,7 +1599,7 @@ const R = {
   }
 };
 function previewHTML(kind) {
-  const label = { ctf: "Prompt montado", jtbd: "Primeiro pedido · v1 do app do time", pref: "Texto para as preferências do Claude", sp: "Instruções do projeto" }[kind];
+  const label = { ctf: "Prompt montado", jtbd: "Primeiro pedido · v1 do app do grupo", pref: "Texto para as preferências do Claude", sp: "Instruções do projeto" }[kind];
   return R.prompt({ label, code: TPL[kind](), raw: true });
 }
 function tabsHTML(group, cur) {
@@ -1638,10 +1634,10 @@ function renderPanelBody() {
   docs.forEach(p => { if (p.area && byArea[p.area] != null) byArea[p.area]++; });
   const avg = docs.length ? Math.round(docs.reduce((s, p) => s + (p.progresso || 0) / (p.total || STEPS.length), 0) / docs.length * 100) : 0;
   const recent = docs.filter(p => p.updatedAt && Date.now() - Date.parse(p.updatedAt) < 15 * 60 * 1000).length;
-  /* votos: média por área, ignorando o voto na própria área */
-  const votes = AREAS.map(a => {
+  /* votos: média por grupo, ignorando o voto no próprio grupo */
+  const votes = GRUPOS.map(a => {
     let sum = 0, n = 0;
-    docs.forEach(p => { const st = stateOf(p); if (st.area === a.id) return; const v = (st.c || {}).votos || {}; const vals = CRITERIOS.map(c => Number(v[a.id + "_" + c.id]) || 0); if (vals.every(x => x > 0)) { sum += vals.reduce((x, y) => x + y, 0); n++; } });
+    docs.forEach(p => { const st = stateOf(p); if (fvOf(st, "grupo") === a.id) return; const v = (st.c || {}).votos || {}; const vals = CRITERIOS.map(c => Number(v[a.id + "_" + c.id]) || 0); if (vals.every(x => x > 0)) { sum += vals.reduce((x, y) => x + y, 0); n++; } });
     return { a, avg: n ? sum / n : 0, n };
   }).sort((x, y) => y.avg - x.avg);
   const max = CRITERIOS.length * 5;
@@ -1694,12 +1690,12 @@ async function saveFacs(ids) {
 }
 function csvAll() {
   const q = v => `"${String(v == null ? "" : v).replace(/"/g, '""')}"`;
-  const head = ["participante_id", "nome", "area", "etapas_concluidas", "total_etapas", "atualizado_em"].concat(LABELS.filter(l => l.key !== "nome").map(l => l.step.num + " " + l.label)).concat(AREAS.map(a => "voto " + a.nome));
+  const head = ["participante_id", "nome", "area", "etapas_concluidas", "total_etapas", "atualizado_em"].concat(LABELS.filter(l => l.key !== "nome").map(l => l.step.num + " " + l.label)).concat(GRUPOS.map(a => "voto " + a.nome));
   const rows = Panel.docs.map(p => {
     const st = stateOf(p); const v = (st.c || {}).votos || {};
     return [p.id, fvOf(st, "nome"), st.area ? areaNome(st.area) : "", p.progresso || 0, p.total || STEPS.length, p.updatedAt || ""]
       .concat(LABELS.filter(l => l.key !== "nome").map(l => fvOf(st, l.key)))
-      .concat(AREAS.map(a => { const vals = CRITERIOS.map(c => Number(v[a.id + "_" + c.id]) || 0); return vals.every(x => x > 0) ? vals.reduce((x, y) => x + y, 0) : ""; }));
+      .concat(GRUPOS.map(a => { const vals = CRITERIOS.map(c => Number(v[a.id + "_" + c.id]) || 0); return vals.every(x => x > 0) ? vals.reduce((x, y) => x + y, 0) : ""; }));
   });
   return "\uFEFF" + [head].concat(rows).map(r => r.map(q).join(";")).join("\r\n");
 }
@@ -1806,6 +1802,7 @@ document.addEventListener("click", e => {
   if (t.dataset.backup) { copyText(backupCode(), t); return; }
   if (t.dataset.quiz) { if (!S.q[t.dataset.quiz]) { S.q[t.dataset.quiz] = t.dataset.id; touch(); rerenderKeepScroll(); } return; }
   if (t.dataset.quizreset) { delete S.q[t.dataset.quizreset]; touch(); rerenderKeepScroll(); return; }
+  if (t.dataset.grupo) { S.f.grupo = t.dataset.grupo; touch(); rerenderKeepScroll(); announce("Grupo escolhido: " + grupoNome(S.f.grupo)); return; }
   if (t.dataset.area) { S.area = t.dataset.area; S.tab.assist = null; S.tab.mission = null; touch(); rerenderKeepScroll(); announce("Área escolhida: " + areaNome(S.area)); return; }
   if (t.dataset.tab) { S.tab[t.dataset.tab] = t.dataset.id; saveLocal(); rerenderKeepScroll(); const nt = document.querySelector(`[data-tab="${t.dataset.tab}"][data-id="${t.dataset.id}"]`); if (nt) nt.focus({ preventScroll: true }); return; }
   if (t.dataset.done) { S.d[t.dataset.done] = !S.d[t.dataset.done]; touch(); rerenderKeepScroll(); announce(S.d[t.dataset.done] ? "Etapa concluída" : "Etapa desmarcada"); return; }
