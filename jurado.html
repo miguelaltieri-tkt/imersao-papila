@@ -70,14 +70,19 @@
   const st = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
   let jurado = st.get("juri_nome", ""), rasc = st.get("juri_rasc", {}), feitos = {}, projetos = [], seq = 0;
   function api(params) {
-    return new Promise((res, rej) => {
-      const cb = "__j" + (++seq) + Date.now().toString(36), sc = document.createElement("script"); let done = false;
+    /* 1º: fetch anônimo (sem cookies do Google, evita erro com várias contas logadas e bloqueadores); 2º: JSONP */
+    const qs = new URLSearchParams(Object.assign({}, params, { t: Date.now() })).toString();
+    const viaFetch = () => fetch(API + "?" + qs, { credentials: "omit", redirect: "follow", cache: "no-store" }).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); }).then(t => JSON.parse(t));
+    const viaJsonp = () => new Promise((res, rej) => {
+      const cb = "__a" + (++seq) + Date.now().toString(36), sc = document.createElement("script"); let done = false;
       const end = (d, e) => { if (done) return; done = true; try { delete window[cb]; } catch (x) {} sc.remove(); e ? rej(e) : res(d); };
       window[cb] = d => end(d); sc.onerror = () => end(null, new Error("Sem conexão")); setTimeout(() => end(null, new Error("Demorou demais")), 20000);
-      sc.src = API + "?" + new URLSearchParams(Object.assign({}, params, { callback: cb, t: Date.now() })).toString();
+      sc.src = API + "?" + qs + "&callback=" + cb;
       document.head.appendChild(sc);
     });
+    return Promise.race([viaFetch(), new Promise((_, rej) => setTimeout(() => rej(new Error("tempo")), 20000))]).catch(() => viaJsonp());
   }
+
   function toast(t) { const el = document.getElementById("toast"); el.textContent = t; el.hidden = false; clearTimeout(el._t); el._t = setTimeout(() => el.hidden = true, 2600); }
   const label = p => p.nome + (p.app ? " · " + p.app : "");
 

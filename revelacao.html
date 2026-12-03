@@ -106,14 +106,19 @@
   const f1 = v => (Math.round(v * 10) / 10).toFixed(1).replace(".", ",");
   let TOP = null, step = 0, seq = 0, poll = 0;
   function api(params) {
-    return new Promise((res, rej) => {
-      const cb = "__r" + (++seq) + Date.now().toString(36), sc = document.createElement("script"); let done = false;
+    /* 1º: fetch anônimo (sem cookies do Google, evita erro com várias contas logadas e bloqueadores); 2º: JSONP */
+    const qs = new URLSearchParams(Object.assign({}, params, { t: Date.now() })).toString();
+    const viaFetch = () => fetch(API + "?" + qs, { credentials: "omit", redirect: "follow", cache: "no-store" }).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); }).then(t => JSON.parse(t));
+    const viaJsonp = () => new Promise((res, rej) => {
+      const cb = "__a" + (++seq) + Date.now().toString(36), sc = document.createElement("script"); let done = false;
       const end = (d, e) => { if (done) return; done = true; try { delete window[cb]; } catch (x) {} sc.remove(); e ? rej(e) : res(d); };
-      window[cb] = d => end(d); sc.onerror = () => end(null, new Error("rede")); setTimeout(() => end(null, new Error("tempo")), 20000);
-      sc.src = API + "?" + new URLSearchParams(Object.assign({}, params, { callback: cb, t: Date.now() })).toString();
+      window[cb] = d => end(d); sc.onerror = () => end(null, new Error("Sem conexão")); setTimeout(() => end(null, new Error("Demorou demais")), 20000);
+      sc.src = API + "?" + qs + "&callback=" + cb;
       document.head.appendChild(sc);
     });
+    return Promise.race([viaFetch(), new Promise((_, rej) => setTimeout(() => rej(new Error("tempo")), 20000))]).catch(() => viaJsonp());
   }
+
   async function checar() {
     try {
       const d = await api({ acao: "revelar" });

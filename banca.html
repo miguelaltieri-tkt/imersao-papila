@@ -57,14 +57,19 @@
   let pin = ""; try { pin = sessionStorage.getItem("banca_pin") || ""; } catch (e) {}
   let D = null, tab = "rank", seq = 0, timer = 0, editing = false;
   function api(params) {
-    return new Promise((res, rej) => {
-      const cb = "__b" + (++seq) + Date.now().toString(36), sc = document.createElement("script"); let done = false;
+    /* 1º: fetch anônimo (sem cookies do Google, evita erro com várias contas logadas e bloqueadores); 2º: JSONP */
+    const qs = new URLSearchParams(Object.assign({}, params, { t: Date.now() })).toString();
+    const viaFetch = () => fetch(API + "?" + qs, { credentials: "omit", redirect: "follow", cache: "no-store" }).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); }).then(t => JSON.parse(t));
+    const viaJsonp = () => new Promise((res, rej) => {
+      const cb = "__a" + (++seq) + Date.now().toString(36), sc = document.createElement("script"); let done = false;
       const end = (d, e) => { if (done) return; done = true; try { delete window[cb]; } catch (x) {} sc.remove(); e ? rej(e) : res(d); };
-      window[cb] = d => end(d); sc.onerror = () => end(null, new Error("Sem conexão")); setTimeout(() => end(null, new Error("Demorou demais")), 25000);
-      sc.src = API + "?" + new URLSearchParams(Object.assign({}, params, { callback: cb, t: Date.now() })).toString();
+      window[cb] = d => end(d); sc.onerror = () => end(null, new Error("Sem conexão")); setTimeout(() => end(null, new Error("Demorou demais")), 20000);
+      sc.src = API + "?" + qs + "&callback=" + cb;
       document.head.appendChild(sc);
     });
+    return Promise.race([viaFetch(), new Promise((_, rej) => setTimeout(() => rej(new Error("tempo")), 20000))]).catch(() => viaJsonp());
   }
+
   function telaPin(msg) {
     $app.innerHTML = `<div class="card" style="max-width:420px"><h2 style="margin:0 0 8px">Acesso da banca</h2><p class="muted" style="margin:0 0 12px">Digite a senha da banca.</p>
       <form id="f" style="display:flex;gap:8px"><input type="password" id="p" autocomplete="current-password" aria-label="Senha da banca"><button class="btn">Entrar</button></form>${msg ? `<p style="color:var(--red);font-weight:600">${esc(msg)}</p>` : ""}</div>`;
