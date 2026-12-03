@@ -953,42 +953,49 @@ const J = [
     ]}
   ]},
   { id: "bloco-4", day: "Dia 2 · 03/12", num: "04", title: "Em grupo: resolvam uma dor", steps: [
-    { id: "vibe-coding", num: "4.1", title: "Encontrem a dor certa", sub: "Em grupo · 25 min · antes de abrir o Claude", content: [
-      { t: "callout", v: "success", title: "A partir daqui, o trabalho é em grupo", body: "Os grupos são mistos: cada um tem gente da operação e do backoffice. <b>A dor é o grupo que escolhe.</b> Não existe lista de sugestões: ela sai da rotina de vocês. Os pedidos daqui em diante falam pelo grupo, não por uma pessoa." },
-      { t: "h2", text: "Os grupos" },
-      { t: "text", body: "Até 10 grupos. Entre no seu e escrevam a dor do grupo em uma frase: ela aparece aqui para todos. A lista de quem está em cada grupo se atualiza sozinha." },
-      { t: "grupoBoard" },
-      { t: "cards", items: [
-        { title: "Quem digita", body: "Uma pessoa preenche a ficha e conversa com o Claude no próprio computador. Os outros conduzem a discussão." },
-        { title: "Quem cuida do tempo", body: "Avisa quando cada rodada acabar e puxa o grupo para a decisão." },
-        { title: "Quem vai apresentar", body: "Acompanha tudo e faz o pitch de 3 minutos no fim do dia." }
-      ]},
-      { t: "h2", text: "Como o app de vocês vai ser avaliado" },
-      { t: "text", body: "Os outros grupos dão nota de 1 a 5 em três critérios. Escolham a dor já pensando neles." },
+    { id: "vibe-coding", num: "4.1", title: "Formem os grupos e escolham a dor", sub: "Todos juntos · 25 min · antes de abrir o Claude", content: [
+      { t: "callout", v: "success", title: "A partir daqui, o trabalho é em grupo", body: "Os grupos não vêm prontos: eles se formam em volta das dores. Cada grupo resolve <b>uma</b> dor e mistura gente da operação e do backoffice. Não existe lista de sugestões: a dor sai da rotina de vocês." },
+      { t: "h2", text: "O que faz uma dor valer a pena" },
+      { t: "text", body: "Os grupos vão ser avaliados em três critérios, com nota de 1 a 5. Escolham a dor já pensando neles." },
       { t: "cards", items: [
         { num: "1", title: "Pronto para usar", body: "Dá para usar amanhã, com dado real, sem precisar de quem construiu do lado?" },
         { num: "2", title: "Escala", body: "Quem mais pode usar: só quem faz a tarefa hoje, o time todo, a empresa inteira ou até o cliente da Papila?" },
         { num: "3", title: "Impacto", body: "Traz receita nova, reduz custo (substitui algo que a Papila paga) ou devolve horas de trabalho? Quanto, por mês?" }
       ]},
-      { t: "callout", v: "info", title: "O norte da escolha", body: "Para cada ideia, perguntem: <b>isso gera receita nova, reduz um custo ou economiza horas de trabalho?</b> Se não fizer nenhum dos três, não é a dor certa para hoje. Se fizer mais de um, melhor ainda." },
-      { t: "h2", text: "Do tamanho certo" },
-      { t: "compare", left: { title: "Grande demais", items: ["Um sistema para gerir uma área inteira", "Um app que faz tudo da operação", "Algo que só funciona ligado ao sistema da empresa"] }, right: { title: "Do tamanho certo", items: ["Uma tarefa específica", "Feita por uma pessoa ou um papel", "Num momento claro do dia ou da semana"] } },
-      { t: "h2", text: "A conversa do grupo, em 4 rodadas" },
+      { t: "callout", v: "info", title: "O norte da escolha", body: "Para cada dor, perguntem: <b>isso gera receita nova, reduz um custo ou economiza horas de trabalho?</b> Se não fizer nenhum dos três, não é a dor certa para hoje." },
+      { t: "h2", text: "Parte 1 · Como os grupos se formam (10 min)" },
       { t: "cards", items: [
-        { num: "5 min", title: "1. Cada um, em silêncio", body: "Anote 2 tarefas da última semana que deram trabalho demais, custaram caro ou deixaram dinheiro na mesa. Vale da operação e do backoffice." },
-        { num: "5 min", title: "2. Todo mundo lê", body: "Cada pessoa lê as suas em voz alta, sem debate. Juntem as parecidas. Repare nas dores que cruzam operação e backoffice." },
-        { num: "7 min", title: "3. Escolham uma", body: "Passem cada candidata pelo norte e pelo filtro abaixo. Fica a que tiver mais impacto e for possível testar hoje." },
-        { num: "8 min", title: "4. Preencham a ficha", body: "Uma pessoa digita e o grupo responde junto. Respostas curtas, do jeito que vocês falam no dia a dia." }
+        { num: "2 min", title: "1. Cada um traz uma dor", body: "Reescreva a dor que você trouxe na etapa 0.1 em uma frase, passando pelo norte. Travou? Complete: “Toda semana a gente perde tempo (ou dinheiro) com ______.”" },
+        { num: "3 min", title: "2. Quem tem uma dor forte abre um grupo", body: "Entre num grupo vazio do quadro abaixo e escreva a dor em uma frase. Ela aparece para todo mundo na hora. Quem abriu explica a dor em voz alta, em 20 segundos." },
+        { num: "3 min", title: "3. Os outros escolhem pela dor", body: "Leiam as frases no quadro e entrem na dor que vocês mais entendem ou sentem no dia a dia. Dores repetidas viram um grupo só." },
+        { num: "2 min", title: "4. Fechem o grupo pelas regras", body: "Confiram as regras abaixo. Os facilitadores olham o quadro e ajudam a equilibrar quem sobrar." }
       ]},
-      { t: "h3", text: "O filtro: a dor escolhida precisa de 4 “sim”" },
+      { t: "h3", text: "As regras de cada grupo" },
+      { t: "checklist", key: "grupo_regras", items: [
+        { id: "tamanho", label: "Tem de 3 a 6 pessoas" },
+        { id: "mistura", label: "Tem pelo menos 1 pessoa da operação e 1 do backoffice" },
+        { id: "dono", label: "Tem pelo menos 1 pessoa que vive essa dor na rotina" },
+        { id: "computador", label: "Tem pelo menos 1 computador com o Claude aberto" }
+      ]},
+      { t: "callout", v: "warning", title: "Grupo pequeno ou dor sem gente?", body: "Grupo com menos de 3 pessoas se junta a outro com dor parecida, ou seus membros escolhem outra dor do quadro. Máximo de 10 grupos." },
+      { t: "h2", text: "O quadro dos grupos" },
+      { t: "text", body: "Entre no seu grupo e escrevam a dor em uma frase. A lista de quem está em cada grupo se atualiza sozinha." },
+      { t: "grupoBoard" },
+      { t: "h2", text: "Parte 2 · Dentro do grupo: deixem a dor afiada (15 min)" },
+      { t: "cards", items: [
+        { title: "Quem digita", body: "Uma pessoa preenche a ficha e conversa com o Claude no próprio computador. Os outros conduzem a discussão." },
+        { title: "Quem cuida do tempo", body: "Avisa quando o tempo acabar e puxa o grupo para a decisão." },
+        { title: "Quem vai apresentar", body: "Acompanha tudo e faz o pitch de 3 minutos no fim do dia." }
+      ]},
+      { t: "h3", text: "O filtro: a dor do grupo precisa de 4 “sim”" },
       { t: "checklist", key: "dor_filtro", items: [
         { id: "impacto", label: "Tem impacto claro: receita nova, custo que some ou horas economizadas" },
         { id: "frequencia", label: "Acontece com frequência: toda semana, ou mais" },
         { id: "mesa", label: "Alguém do grupo faz essa tarefa e sabe explicar o passo a passo" },
         { id: "hoje", label: "Dá para testar hoje, com um arquivo ou uma informação que já temos em mãos" }
       ]},
-      { t: "callout", v: "warning", title: "Sinais de que ficou grande demais", body: "Não cabe em uma frase. Precisa de login ou de várias pessoas usando ao mesmo tempo. Depende de ligar no sistema da empresa. Serve para “tudo”. Se aparecer um desses, cortem até sobrar uma tarefa só." },
-      { t: "h2", text: "A ficha da dor" },
+      { t: "compare", left: { title: "Grande demais", items: ["Um sistema para gerir uma área inteira", "Um app que faz tudo da operação", "Algo que só funciona ligado ao sistema da empresa"] }, right: { title: "Do tamanho certo", items: ["Uma tarefa específica", "Feita por uma pessoa ou um papel", "Num momento claro do dia ou da semana"] } },
+      { t: "h3", text: "A ficha da dor" },
       { t: "text", body: "Quem está digitando preenche com o que o grupo decidir. Respostas curtas e concretas. Na etapa 4.2, essas respostas viram o primeiro pedido para o Claude, já em nome do grupo." },
       { t: "builder", kind: "jtbd", nopreview: true, fields: [
         { key: "jtbd_quem", label: "1. Quem faz essa tarefa hoje?", ph: "O cargo ou a função, não o nome" },
@@ -1003,8 +1010,7 @@ const J = [
         { key: "jtbd_sucesso", label: "10. Como vamos saber que funcionou?", ph: "O teste que prova que deu certo" },
         { key: "jtbd_fora", label: "11. O que fica de fora desta primeira versão?", ph: "O que o grupo decidiu deixar para depois", multi: true }
       ]},
-      { t: "callout", v: "info", title: "Travaram na discussão?", body: "Completem em voz alta: “Toda semana a gente perde tempo (ou dinheiro) com ______ e, se isso saísse pronto, a gente ______.” Quem completar mais rápido provavelmente achou a dor." },
-      { t: "callout", v: "success", title: "O que vem agora", body: "Na 4.2 vocês mandam a ficha para o Claude, respondem às perguntas dele em grupo e recebem a primeira versão do app funcionando ao lado da conversa. Isso se chama Artifact. Na 4.3, vocês melhoram essa versão." }
+      { t: "callout", v: "success", title: "O que vem agora", body: "Na 4.2 vocês mandam a ficha para o Claude, respondem às perguntas dele em grupo e recebem a primeira versão do app funcionando ao lado da conversa. Na 4.3, vocês melhoram essa versão." }
     ]},
     { id: "artifacts-na-pratica", num: "4.2", title: "O primeiro pedido: a v1", sub: "Em grupo · 15 min · um computador por grupo", content: [
       { t: "text", body: "A ficha da etapa 4.1 virou o pedido abaixo, já em nome do grupo. O Claude não vai construir de cara: primeiro ele faz até 5 perguntas, o grupo responde junto, ele mostra o plano e só então monta a v1." },
@@ -1492,7 +1498,7 @@ const Board = {
       </div>`; }).join("");
     const mineBox = meu ? `<div class="card" style="margin-top:16px;border-color:var(--accent)"><div class="tag">Você está no ${esc(grupoNome(meu))}</div>
         <div style="display:grid;gap:14px;margin-top:10px">${fieldHTML({ key: "g_dor", label: "A dor do grupo em uma frase", ph: "O que acontece hoje, com quem, e o que custa (tempo, dinheiro ou receita)" })}${fieldHTML({ key: "g_nome", label: "Nome do app (pode definir depois)", ph: "Um nome curto, para o pitch e a votação" })}</div>
-        <p class="muted" style="margin:10px 0 0">Qualquer pessoa do grupo pode escrever ou ajustar a frase. O quadro mostra a versão mais recente.</p></div>` : "";
+        <p class="muted" style="margin:10px 0 0">Qualquer pessoa do grupo pode escrever ou ajustar a frase. O quadro mostra a versão mais recente. Abriu um grupo vazio? A dor que você trouxe na etapa 0.1 já vem aqui: ajuste para uma frase.</p></div>` : "";
     return `<div id="grpboard">${nome ? "" : `<div class="callout warning" style="margin-bottom:14px"><p>Para entrar num grupo, preencha seu nome na <a href="#como-funciona">etapa 0.1</a>.</p></div>`}
       <div style="margin-bottom:12px">${st}</div><div class="grpgrid">${cards}</div>${mineBox}</div>`;
   },
@@ -1922,7 +1928,7 @@ document.addEventListener("click", e => {
   if (t.dataset.backup) { copyText(backupCode(), t); return; }
   if (t.dataset.quiz) { if (!S.q[t.dataset.quiz]) { S.q[t.dataset.quiz] = t.dataset.id; touch(); rerenderKeepScroll(); } return; }
   if (t.dataset.quizreset) { delete S.q[t.dataset.quizreset]; touch(); rerenderKeepScroll(); return; }
-  if (t.dataset.grpjoin) { const prev = S.f.grupo; S.f.grupo = t.dataset.grpjoin; if (prev !== S.f.grupo) { S.f.g_dor = ""; S.f.g_nome = ""; S.f.g_dor_t = 0; S.f.g_nome_t = 0; } Board.inherit(); touch(); clearTimeout(Sheet.timer); Sheet.send(); Board.paint(); announce("Você entrou no " + grupoNome(S.f.grupo)); setTimeout(() => Board.fetch(true), 4000); return; }
+  if (t.dataset.grpjoin) { const prev = S.f.grupo; S.f.grupo = t.dataset.grpjoin; if (prev !== S.f.grupo) { S.f.g_dor = ""; S.f.g_nome = ""; S.f.g_dor_t = 0; S.f.g_nome_t = 0; } Board.inherit(); { const d = Board.data && Board.data[S.f.grupo]; if (!fv("g_dor").trim() && !(d && d.dor) && fv("dor_dia2").trim()) { S.f.g_dor = fv("dor_dia2").trim().slice(0, 300); S.f.g_dor_t = Date.now(); } } touch(); clearTimeout(Sheet.timer); Sheet.send(); Board.paint(); announce("Você entrou no " + grupoNome(S.f.grupo)); setTimeout(() => Board.fetch(true), 4000); return; }
   if (t.dataset.grpleave) { S.f.grupo = ""; S.f.g_dor = ""; S.f.g_nome = ""; S.f.g_dor_t = 0; S.f.g_nome_t = 0; touch(); clearTimeout(Sheet.timer); Sheet.send(); Board.paint(); announce("Você saiu do grupo"); setTimeout(() => Board.fetch(true), 4000); return; }
   if (t.dataset.grprefresh) { Board.fetch(true); Board.paint(); return; }
   if (t.dataset.grupo) { S.f.grupo = t.dataset.grupo; touch(); rerenderKeepScroll(); announce("Grupo escolhido: " + grupoNome(S.f.grupo)); return; }
