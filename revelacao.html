@@ -213,12 +213,12 @@
 
 
   /* ===== RESULTADO OFICIAL (definido pela banca em 03/12) ===== */
-  const TERCEIRO = { nome: "Grupo 2", app: "", dor: "Comunicação entre departamentos e operação para soluções práticas" };
+  const TERCEIRO = { nome: "Grupo 2", app: "UNIPAPILA", dor: "Comunicação entre departamentos e operação para soluções práticas" };
   const FINALISTAS = [
-    { nome: "Grupo 9", app: "Hub 360 Papila", dor: "" },
-    { nome: "Grupo 1", app: "Treina AI", dor: "Escalar processos e treinamentos de forma padronizada" }
+    { nome: "Grupo 9", app: "Papila HUB", dor: "" },
+    { nome: "Grupo 1", app: "TreinaAI", dor: "Escalar processos e treinamentos de forma padronizada" }
   ];
-  const CAMPEAO = { grupo: "1", app: "Treina AI", dor: "Escalar processos e treinamentos de forma padronizada" };
+  const CAMPEAO = { grupo: "1", app: "TreinaAI", dor: "Escalar processos e treinamentos de forma padronizada" };
   function card(lbl, x) { return `<div class="rk"><span class="p" style="font-size:clamp(20px,2.6vw,44px)">${lbl}</span><span class="n">${esc(x.nome)}${x.app ? " · " + esc(x.app) : ""}${x.dor ? `<small>${esc(x.dor)}</small>` : ""}</span><span></span></div>`; }
   function prepararTop() {
     clearTimeout(poll); $("wait").classList.add("hidden"); $("intro").classList.remove("hidden");
