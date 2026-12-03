@@ -97,7 +97,8 @@
     try {
       const [p, m] = await Promise.all([api({ acao: "projetos" }), api({ acao: "minhas", jurado })]);
       if (!p || !p.ok) throw new Error(p && p.erro || "erro");
-      projetos = p.projetos || []; feitos = {}; ((m && m.fichas) || []).forEach(f => feitos[f.grupo] = f);
+      if (!Array.isArray(p.projetos)) { velho(); return; }
+      projetos = p.projetos; feitos = {}; ((m && m.fichas) || []).forEach(f => feitos[f.grupo] = f);
       lista();
     } catch (e) {
       $app.innerHTML = `<div class="card"><p class="err" style="margin:0 0 10px">Não consegui carregar os projetos.</p><button class="btn ghost" id="rt">Tentar de novo</button></div>`;
@@ -105,6 +106,11 @@
     }
   }
 
+  function velho() {
+    $bar.hidden = true;
+    $app.innerHTML = `<div class="card"><p class="err" style="margin:0 0 8px">A planilha ainda está com o código antigo.</p><p class="muted" style="margin:0 0 12px">A organização precisa publicar a nova versão do código no Apps Script. Assim que isso acontecer, toque em Tentar de novo.</p><button class="btn ghost" id="rt">Tentar de novo</button></div>`;
+    document.getElementById("rt").onclick = carregar;
+  }
   function lista() {
     const n = projetos.filter(p => feitos[p.id]).length;
     $app.innerHTML = `<details class="card rules"><summary>Regras de ouro</summary><ul>
