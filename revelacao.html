@@ -68,7 +68,7 @@
 
   <div id="wait">
     <p class="eyebrow">Hackathon de IA · Papila Deli</p>
-    <h1>Aguardando a banca</h1>
+    <h1>Aguardando</h1>
     <p id="waitMsg">A revelação começa assim que a banca liberar o resultado.</p>
   </div>
   <div id="intro" class="hidden">
@@ -82,7 +82,7 @@
 
   <div id="reveal" class="hidden">
     <div class="trophy" aria-hidden="true">🏆</div>
-    <p class="label">Projeto campeão</p>
+    <p class="label">Grupo campeão</p>
     <p class="grupo">Grupo <span id="num"></span></p>
     <p class="app" id="app"></p>
     <p class="dor" id="dor"></p>
@@ -211,7 +211,37 @@
   document.addEventListener("keydown", e => { if ($("dlg").open) return; if ((e.key === " " || e.key === "Enter") && !$("intro").classList.contains("hidden") && document.activeElement.tagName !== "BUTTON") { e.preventDefault(); avancar(); } if (e.key === "Escape" && !$("reveal").classList.contains("hidden")) restart(); });
   $("fs").addEventListener("click", () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (e) {} });
 
-  checar();
+
+  /* ===== RESULTADO OFICIAL (definido pela banca em 03/12) ===== */
+  const TERCEIRO = { nome: "Grupo 2", app: "", dor: "Comunicação entre departamentos e operação para soluções práticas" };
+  const FINALISTAS = [
+    { nome: "Grupo 9", app: "Hub 360 Papila", dor: "" },
+    { nome: "Grupo 1", app: "Treina AI", dor: "Escalar processos e treinamentos de forma padronizada" }
+  ];
+  const CAMPEAO = { grupo: "1", app: "Treina AI", dor: "Escalar processos e treinamentos de forma padronizada" };
+  function card(lbl, x) { return `<div class="rk"><span class="p" style="font-size:clamp(20px,2.6vw,44px)">${lbl}</span><span class="n">${esc(x.nome)}${x.app ? " · " + esc(x.app) : ""}${x.dor ? `<small>${esc(x.dor)}</small>` : ""}</span><span></span></div>`; }
+  function prepararTop() {
+    clearTimeout(poll); $("wait").classList.add("hidden"); $("intro").classList.remove("hidden");
+    step = 0; $("top").innerHTML = ""; $("introT").textContent = "O resultado"; atualizaBotao(); $("go").focus();
+  }
+  function atualizaBotao() { $("go").textContent = step === 0 ? "Revelar o 3º lugar" : step === 1 ? "Revelar os finalistas" : "Revelar o campeão"; }
+  function avancar() {
+    if (running) return;
+    if (step === 0) {
+      $("top").innerHTML = card("3º", TERCEIRO); $("live").textContent = "3º lugar: " + TERCEIRO.nome;
+      beep(520, .2, "triangle", .18); burst(innerWidth / 2, innerHeight * .5, 70, Math.max(innerWidth, innerHeight) / 80);
+      step = 1; atualizaBotao(); return;
+    }
+    if (step === 1) {
+      $("introT").textContent = "Os finalistas";
+      $("top").innerHTML = FINALISTAS.map(x => card("Final", x)).join("") + `<div style="opacity:.75">${card("3º", TERCEIRO)}</div>`;
+      $("live").textContent = "Finalistas: " + FINALISTAS.map(x => x.nome).join(" e ");
+      beep(620, .25, "triangle", .2); step = 2; atualizaBotao(); return;
+    }
+    W = Object.assign({}, CAMPEAO); start();
+  }
+  TOP = [CAMPEAO];
+  prepararTop();
 })();
 </script>
 </body>
