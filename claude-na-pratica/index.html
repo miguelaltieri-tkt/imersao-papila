@@ -353,13 +353,14 @@ const J = [
       { t: "tbl", headers: ["Quando", "O que acontece", "Você sai com"], rows: [
         ["9h00 a 11h00", "Prévia para iniciantes (opcional)", "Conta criada e tudo pronto"],
         ["14h00", "Abertura, aula teórica e convidado", "Os conceitos, antes de pôr a mão na massa"],
-        ["Mão na massa", "Parte 1 · Claude do zero e contexto", "E1 · Ficha da loja"],
-        ["Mão na massa", "Parte 2 · Dados e conectores", "E2 · Números da semana conferidos"],
-        ["Mão na massa", "Parte 3 · Projetos e skills", "E3 · Skill da casa rodando"],
-        ["Mão na massa", "Parte 4 · Artefatos", "E4 · Painel de Segunda pronto"],
-        ["Para fechar", "Plano de uso e certificado", "Seu certificado de 4 horas"]
+        ["15h00", "Mão na massa 1 · Claude do zero e contexto", "E1 · Ficha da loja"],
+        ["15h35", "Mão na massa 2 · Dados e conectores", "E2 · Números da semana conferidos"],
+        ["16h10", "Pausa", "10 minutos para respirar"],
+        ["16h20", "Mão na massa 3 · Projetos e skills", "E3 · Skill da casa rodando"],
+        ["17h00", "Mão na massa 4 · Artefatos", "E4 · Painel de Segunda pronto"],
+        ["17h55", "Plano de uso e certificado", "Seu certificado de 4 horas"]
       ]},
-      { t: "callout", v: "info", title: "Como usar esta plataforma", body: "Esta plataforma é o guia da mão na massa, que começa depois da aula teórica. Siga as etapas na ordem. Em cada uma tem um pedido pronto: você preenche no máximo 3 campos, copia e cola no Claude. Tudo o que você escreve aqui fica salvo sozinho." }
+      { t: "callout", v: "info", title: "Como usar esta plataforma", body: "Esta plataforma é o guia da mão na massa, que começa às 15h, depois da aula teórica e do convidado. Siga as etapas na ordem. Em cada uma tem um pedido pronto: você preenche no máximo 3 campos, copia e cola no Claude. Tudo o que você escreve aqui fica salvo sozinho." }
     ]},
     { id: "preparo", num: "0.2", title: "Deixe tudo pronto", sub: "Pré-trabalho · 15 min · prazo: 12h do dia 15", content: [
       { t: "text", body: "Depois da aula teórica, é mão na massa até o fim. Quem chega com isto pronto aproveita a tarde inteira." },
@@ -392,7 +393,7 @@ const J = [
       ]}
     ]}
   ]},
-  { id: "b1", num: "01", title: "Claude do zero e contexto", when: "mão na massa · entrega 1", steps: [
+  { id: "b1", num: "01", title: "Claude do zero e contexto", when: "15h00 a 15h35", steps: [
     { id: "conhecer", num: "1.1", title: "Sua primeira conversa", sub: "Modelos e o primeiro pedido · 10 min", content: [
       { t: "text", body: "Antes de pedir qualquer coisa da sua loja, entenda onde você está pisando. Acompanhe a tela do apresentador." },
       { t: "steps", items: [
@@ -430,8 +431,8 @@ const J = [
       ]}
     ]}
   ]},
-  { id: "b2", num: "02", title: "Dados e conectores", when: "mão na massa · entrega 2", steps: [
-    { id: "conectar", num: "2.1", title: "Ligue o Claude aos seus números", sub: "Conector ou planilha · 15 min", content: [
+  { id: "b2", num: "02", title: "Dados e conectores", when: "15h35 a 16h10", steps: [
+    { id: "conectar", num: "2.1", title: "Ligue o Claude aos seus números", sub: "Conector ou arquivo de vendas · 10 min", content: [
       { t: "text", body: "Conector é o cabo que liga o Claude à fonte do dado. Com ele, o Claude busca o número no seu sistema em vez de depender do que você digita." },
       { t: "fonte" }
     ]},
@@ -455,10 +456,11 @@ const J = [
         "O Claude trouxe faturamento, pedidos e ticket médio das duas semanas",
         "Conferi 2 números com o meu sistema ou com a planilha",
         "Anotei os 3 números nos campos acima"
-      ]}
+      ]},
+      { t: "callout", v: "success", title: "Pausa de 10 minutos", body: "Concluiu a E2? Levante e tome uma água. Voltamos às 16h20 para a parte 3." }
     ]}
   ]},
-  { id: "b3", num: "03", title: "Projetos e skills", when: "mão na massa · entrega 3", steps: [
+  { id: "b3", num: "03", title: "Projetos e skills", when: "16h20 a 17h00", steps: [
     { id: "projeto", num: "3.1", title: "A pasta da loja", sub: "Um projeto com o seu contexto fixo · 15 min", content: [
       { t: "text", body: "Projeto é a pasta onde o Claude guarda as instruções e os arquivos da sua loja. Toda conversa aberta ali já começa sabendo quem você é." },
       { t: "steps", items: [
@@ -496,7 +498,7 @@ const J = [
       ]}
     ]}
   ]},
-  { id: "b4", num: "04", title: "Artefatos: o Painel de Segunda", when: "mão na massa · entrega 4", steps: [
+  { id: "b4", num: "04", title: "Artefatos: o Painel de Segunda", when: "17h00 a 17h55", steps: [
     { id: "painel-v1", num: "4.1", title: "A primeira versão do painel", sub: "Do pedido à tela · 20 min", content: [
       { t: "text", body: "Artefato é o que o Claude entrega pronto para usar. O seu é uma tela para abrir toda segunda: os números da semana, a prioridade, 3 ações e a pauta da equipe em um botão." },
       { t: "fields", title: "Preencha 3 campos", fields: [
@@ -513,7 +515,7 @@ const J = [
       ]},
       { t: "callout", v: "info", title: "A v1 nunca sai perfeita", body: "É o ponto de partida. No próximo passo você ajusta, um pedido por vez." }
     ]},
-    { id: "ajustes", num: "4.2", title: "Ajuste até ficar seu", sub: "Um pedido por vez · 25 min", content: [
+    { id: "ajustes", num: "4.2", title: "Ajuste até ficar seu", sub: "Um pedido por vez · 20 min", content: [
       { t: "text", body: "Peça um ajuste, teste, peça o próximo. Pedir cinco coisas de uma vez é o jeito mais rápido de se perder." },
       { t: "ajustes" },
       { t: "callout", v: "warning", title: "Deu erro ou a tela ficou em branco?", body: "Escreva para o Claude exatamente o que você clicou e o que aconteceu. Se ele não resolver em duas tentativas, peça ajuda no botão no fim desta página." }
@@ -537,7 +539,7 @@ const J = [
       ]}
     ]}
   ]},
-  { id: "b5", num: "05", title: "Encerramento", when: "para fechar", steps: [
+  { id: "b5", num: "05", title: "Encerramento", when: "17h55 a 18h00", steps: [
     { id: "plano", num: "5.1", title: "Seu plano de uso", sub: "O painel só funciona se virar rotina · 5 min", content: [
       { t: "text", body: "Decida agora quando e com quem. Quem sai daqui com dia e hora marcados continua usando na semana seguinte." },
       { t: "fields", title: "3 decisões", fields: [
