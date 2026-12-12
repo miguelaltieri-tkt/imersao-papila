@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Imersão Claude na prática</title>
+<meta name="claude:search" content="Plataforma da imersão ao vivo Claude na prática para restaurantes, da Takeat AI Builders. O participante entra com o nome, segue uma trilha de quatro blocos com pedidos prontos para copiar, marca as quatro entregas até o Painel de Segunda e gera o certificado. Visual escuro com vermelho. Guia de curso, trilha guiada, workbook.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Um mundo só: escuro AI Builders. Trilha à esquerda, etapa à direita, entregas sempre visíveis no topo. */
+:root {
+  color-scheme: dark;
+  --bg: #0D0B0B; --surface: #171414; --surface2: #211C1C; --line: #322A2A;
+  --ink: #F3EFEA; --muted: #A9A09B;
+  --red: #E8453A; --red-deep: #B3261E; --red-soft: #2E1614;
+  --ok: #58C98B; --ok-soft: #12261B; --warn: #E7B55A; --warn-soft: #2B2212;
+  --display: "Geist", "Helvetica Neue", Arial, sans-serif;
+  --sans: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-padding-top: 84px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(900px 520px at 78% -8%, rgba(232,69,58,.20), transparent 62%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cpath d='M28 0l28 16v33L28 65 0 49V16zM28 65v32M0 49l-28 16M56 49l28 16' fill='none' stroke='%23ffffff' stroke-opacity='.035'/%3E%3C/svg%3E"); }
+a { color: var(--red); }
+button { font: inherit; cursor: pointer; }
+h1, h2, h3 { text-wrap: balance; }
+:focus-visible { outline: 3px solid rgba(232,69,58,.6); outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.muted { color: var(--muted); }
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="live" class="sr" aria-live="polite"></div>
+
+<style>
+.top { position: sticky; top: 0; z-index: 50; background: rgba(13,11,11,.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.top-in { display: flex; align-items: center; gap: 14px; padding: 11px 20px; max-width: 1440px; margin: 0 auto; }
+.brand { display: flex; align-items: center; gap: 9px; flex: none; text-decoration: none; color: var(--ink); }
+.brand svg { height: 24px; width: auto; display: block; }
+.brand b { font-family: var(--display); font-weight: 800; font-size: 19px; letter-spacing: -.01em; }
+.brand i { font-style: normal; font-family: var(--mono); font-weight: 600; font-size: 11.5px; letter-spacing: .12em; align-self: flex-end; padding-bottom: 4px; }
+.top .sub { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.top .spacer { flex: 1; }
+.deliv { display: flex; gap: 6px; flex: none; }
+.deliv span { font-family: var(--mono); font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 7px; border: 1px solid var(--line); color: var(--muted); }
+.deliv span.on { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+.sync { display: inline-flex; align-items: center; gap: 8px; background: var(--surface2); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; font-size: 13px; font-weight: 600; white-space: nowrap; flex: none; }
+.sync .d { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+.sync.ok .d { background: var(--ok); } .sync.wait .d, .sync.warn .d { background: var(--warn); } .sync.bad .d { background: var(--red); }
+.menu-btn { display: none; background: var(--surface2); border: 1px solid var(--line); color: var(--ink); border-radius: 10px; padding: 6px 12px; font-size: 14px; }
+.pop { position: absolute; right: 20px; top: calc(100% + 8px); width: min(420px, calc(100vw - 32px)); background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 16px 50px rgba(0,0,0,.6); padding: 18px; font-size: 15px; }
+.pop p { margin: 0 0 10px; }
+</style>
+<header class="top">
+  <div class="top-in">
+    <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="side">Etapas</button>
+    <a class="brand" href="#perfil" aria-label="AI Builders, início">
+      <svg viewBox="0 0 136 193" aria-hidden="true"><path fill="#F3EFEA" d="M 13.44 28.23 L 31.39 28.23 C 33.78 28.23 35.71 30.21 35.66 32.60 L 34.21 93.70 L 55.01 93.70 L 55.01 17.92 C 55.01 15.56 56.92 13.65 59.28 13.65 L 77.11 13.65 C 79.47 13.65 81.38 15.56 81.38 17.92 L 81.38 93.70 L 102.25 93.70 L 100.58 6.33 C 100.53 3.95 102.46 1.99 104.84 1.99 L 122.75 1.99 C 125.05 1.99 126.92 3.80 127.01 6.09 C 127.01 6.09 129.56 73.47 130.96 109.13 C 132.37 144.79 89.10 152.86 89.10 152.86 L 90.21 183.91 C 90.35 187.68 87.32 190.82 83.55 190.82 L 53.06 190.82 C 49.28 190.82 46.26 187.69 46.39 183.92 L 47.48 152.86 C 47.48 152.86 3.70 144.77 5.42 109.13 C 7.15 73.5 9.18 32.29 9.18 32.29 C 9.29 30.02 11.16 28.23 13.44 28.23"/></svg>
+      <b>AI</b><i>BUILDERS</i>
+    </a>
+    <span class="sub">Claude na prática para restaurantes · 15/12</span>
+    <span class="spacer"></span>
+    <span class="deliv" id="deliv" role="img" aria-label="Entregas"></span>
+    <button class="sync wait" id="sync" aria-expanded="false" aria-controls="syncPop"><span class="d" aria-hidden="true"></span><span class="t">Conectando…</span></button>
+  </div>
+  <div class="pop" id="syncPop" hidden role="dialog" aria-label="Sobre o salvamento"></div>
+</header>
+
+<style>
+.wrap { display: grid; grid-template-columns: 300px minmax(0, 1fr); max-width: 1440px; margin: 0 auto; }
+.side { position: sticky; top: 51px; height: calc(100vh - 51px); overflow-y: auto; padding: 22px 14px 40px 18px; border-right: 1px solid var(--line); }
+.blk { margin: 18px 8px 4px; display: flex; gap: 8px; align-items: baseline; font-weight: 700; font-size: 13.5px; }
+.blk:first-child { margin-top: 0; }
+.blk .n { font-family: var(--mono); font-size: 12px; color: var(--red); }
+.blk small { display: block; font-family: var(--mono); font-weight: 500; font-size: 11.5px; color: var(--muted); }
+.side a.st { display: flex; align-items: center; gap: 10px; padding: 7px 8px 7px 10px; border-radius: 10px; color: var(--ink); text-decoration: none; font-size: 14px; line-height: 1.35; }
+.side a.st:hover { background: var(--surface2); }
+.side a.st.on { background: var(--surface2); box-shadow: inset 3px 0 0 var(--red); font-weight: 600; }
+.side a.st .e { margin-left: auto; font-family: var(--mono); font-size: 11px; font-weight: 600; color: var(--red); border: 1px solid var(--red-deep); border-radius: 6px; padding: 0 5px; }
+.dot { flex: none; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; }
+.dot.done { background: var(--ok); border-color: var(--ok); }
+.dot.done::after { content: ""; width: 6px; height: 3px; border-left: 2px solid var(--bg); border-bottom: 2px solid var(--bg); transform: rotate(-45deg) translate(1px, -1px); }
+main { padding: 34px 44px 90px; min-width: 0; }
+.page { max-width: 820px; margin: 0 auto; }
+.eyebrow { font-family: var(--mono); font-weight: 600; letter-spacing: .12em; text-transform: uppercase; font-size: 12.5px; color: var(--red); }
+h1 { font-family: var(--display); font-weight: 800; font-size: clamp(30px, 4.2vw, 46px); line-height: 1.05; letter-spacing: -.025em; margin: 8px 0 8px; }
+h1:focus { outline: none; }
+.lead { font-size: 18px; color: var(--muted); margin: 0 0 26px; }
+h2 { font-family: var(--display); font-weight: 700; font-size: 24px; line-height: 1.15; letter-spacing: -.015em; margin: 0; }
+h3 { font-size: 17px; margin: 0; }
+p { margin: 0; }
+.content { display: grid; gap: 18px; }
+.content > h2 { margin-top: 20px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px; display: grid; gap: 14px; }
+.tag { font-family: var(--mono); font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--red); }
+.callout { border-radius: 14px; padding: 14px 18px; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--muted); }
+.callout b.t { display: block; margin-bottom: 2px; }
+.callout.info { border-left-color: var(--red); }
+.callout.success { background: var(--ok-soft); border-color: transparent; border-left-color: var(--ok); }
+.callout.warning { background: var(--warn-soft); border-color: transparent; border-left-color: var(--warn); }
+ol.steps { list-style: none; counter-reset: s; padding: 0; margin: 0; display: grid; gap: 8px; }
+ol.steps li { counter-increment: s; position: relative; padding: 12px 16px 12px 54px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+ol.steps li::before { content: counter(s); position: absolute; left: 14px; top: 11px; width: 26px; height: 26px; border-radius: 8px; background: var(--red-soft); border: 1px solid var(--red-deep); color: var(--red); font-family: var(--mono); font-weight: 600; display: grid; place-items: center; font-size: 13px; }
+.grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+.tile .k { font-family: var(--mono); font-size: 12px; color: var(--red); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.tile h4 { margin: 4px 0 6px; font-size: 17px; font-family: var(--display); }
+.tile p { color: var(--muted); font-size: 15px; }
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+thead th { font-family: var(--mono); font-weight: 600; text-transform: uppercase; letter-spacing: .08em; font-size: 12px; color: var(--muted); background: var(--surface2); white-space: nowrap; }
+tr:last-child td, tr:last-child th { border-bottom: 0; }
+td.num, th.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lnk { display: flex; align-items: center; justify-content: space-between; gap: 16px; text-decoration: none; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; }
+a.lnk:hover { border-color: var(--red); }
+.lnk small { display: block; color: var(--muted); font-size: 14px; }
+.lnk .go { font-family: var(--mono); font-weight: 600; font-size: 13px; text-transform: uppercase; color: var(--red); white-space: nowrap; }
+.lnk.off .go { color: var(--muted); }
+.code { background: #080707; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.code .bar2 { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 12px 9px 16px; border-bottom: 1px solid var(--line); font-family: var(--mono); font-size: 12.5px; color: var(--muted); }
+.code pre { margin: 0; padding: 16px 18px; font-family: var(--mono); font-size: 13.5px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; max-height: 440px; overflow: auto; color: var(--ink); }
+.code pre mark { background: var(--red-soft); color: #FF9C93; border-radius: 4px; padding: 0 3px; }
+.copy { background: var(--ink); color: var(--bg); border: 0; border-radius: 8px; padding: 6px 14px; font-size: 13px; font-weight: 700; font-family: var(--sans); flex: none; }
+.copy.ok { background: var(--ok); }
+.btn { display: inline-flex; align-items: center; gap: 8px; border: 1px solid transparent; border-radius: 12px; padding: 10px 18px; font-weight: 700; background: var(--red); color: #fff; text-decoration: none; }
+.btn:hover { background: #F25A4F; }
+.btn[disabled] { background: var(--surface2); color: var(--muted); cursor: not-allowed; }
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+.btn.ghost:hover { background: var(--surface2); }
+.btn.sm { padding: 7px 12px; font-size: 14px; border-radius: 10px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.fwrap { display: grid; gap: 6px; }
+.fwrap label { font-weight: 600; font-size: 15px; }
+.fwrap small { color: var(--muted); font-size: 13.5px; }
+input[type=text], textarea, select { width: 100%; font: inherit; color: var(--ink); background: #0A0909; border: 1px solid var(--line); border-radius: 12px; padding: 11px 14px; }
+input::placeholder, textarea::placeholder { color: #6E6662; }
+textarea { min-height: 110px; resize: vertical; }
+.checks { display: grid; gap: 8px; }
+.chk { display: flex; gap: 12px; align-items: flex-start; padding: 11px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; cursor: pointer; }
+.chk.on { border-color: var(--ok); background: var(--ok-soft); }
+.chk input { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--ok); flex: none; }
+.opts { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.opt { text-align: left; background: #0A0909; border: 1px solid var(--line); color: var(--ink); border-radius: 12px; padding: 10px 14px; }
+.opt small { display: block; color: var(--muted); font-size: 13px; }
+.opt.on { border-color: var(--red); background: var(--red-soft); }
+.entrega { border: 1px solid var(--red-deep); background: linear-gradient(180deg, var(--red-soft), var(--surface) 70%); border-radius: 16px; padding: 20px 22px; display: grid; gap: 14px; }
+.entrega h2 { font-size: 22px; }
+.entrega .chk { background: rgba(0,0,0,.25); }
+.donebar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 34px; padding-top: 22px; border-top: 1px solid var(--line); }
+.help { margin-top: 18px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; font-size: 14.5px; color: var(--muted); }
+.help.on { color: var(--warn); }
+.certwrap { border-radius: 14px; overflow: hidden; border: 1px solid var(--line); aspect-ratio: 1600 / 1131; background: var(--surface); display: grid; place-items: center; }
+.certwrap img { display: block; width: 100%; height: 100%; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.kpis .v { font-family: var(--display); font-weight: 800; font-size: 38px; line-height: 1; font-variant-numeric: tabular-nums; }
+.kpis .tile.alert .v { color: var(--warn); }
+.pill { display: inline-block; font-family: var(--mono); font-size: 11.5px; font-weight: 600; padding: 2px 7px; border-radius: 6px; border: 1px solid var(--line); color: var(--muted); margin-right: 4px; }
+.pill.on { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+.pill.flag { background: var(--warn-soft); border-color: var(--warn); color: var(--warn); }
+tr.flag td, tr.flag th { background: var(--warn-soft); }
+@media (max-width: 900px) {
+  .wrap { grid-template-columns: minmax(0, 1fr); }
+  .menu-btn { display: block; }
+  .side { display: none; position: fixed; inset: 51px 0 0 0; height: auto; z-index: 40; background: var(--bg); border-right: 0; }
+  .side.open { display: block; }
+  main { padding: 26px 16px 80px; }
+  .top .sub { display: none; }
+  .deliv span { padding: 2px 5px; font-size: 11px; }
+  .sync .t { display: none; } .sync { padding: 8px; }
+}
+</style>
+<div class="wrap">
+  <nav class="side" id="side" aria-label="Etapas da imersão"></nav>
+  <main id="main" tabindex="-1"><div class="page" id="page"></div></main>
+</div>
+
+<script>
+/* ============================== CONFIGURAÇÃO DA TURMA ==============================
+   Troque os links aqui quando estiverem prontos. Vazio = aparece "o link chega no grupo". */
+const LINKS = {
+  grupo: "",              /* grupo exclusivo da turma no WhatsApp */
+  sala: "",               /* sala ao vivo das 14h */
+  salaPrevia: "",         /* sala da prévia das 9h */
+  formulario: "",         /* formulário do pré-trabalho */
+  planilhaExemplo: ""     /* plano B opcional: planilha de exemplo para quem não conseguiu exportar os próprios dados */
+};
+/* Skills bônus da Takeat: { nome, faz, link }. Lista vazia mostra o aviso de "em breve". */
+const SKILLS_BONUS = [];
+const EVENTO = { nome: "Claude na prática para restaurantes", data: "15 de dezembro de 2026", horas: "4 horas" };
+
+/* ============================== CONTEÚDO DA TRILHA ============================== */
+const OPERACOES = [
+  { id: "delivery", nome: "Delivery", d: "Maior parte por app ou canal próprio" },
+  { id: "salao", nome: "Salão", d: "Restaurante, bar ou pizzaria com mesas" },
+  { id: "misto", nome: "Misto", d: "Salão e delivery com peso parecido" }
+];
+
+const P = {
+  primeira: `Sou dono(a) de restaurante e estou começando a usar o Claude hoje.
+
+Me explique em 5 linhas, sem termo técnico, o que você consegue fazer pela rotina de um restaurante.
+
+Depois me faça 3 perguntas sobre a minha operação e, com as respostas, me dê um exemplo prático do que posso pedir a você ainda hoje.`,
+
+  ficha: `Quero que você me conheça antes de me ajudar. Eu passo o básico e você me entrevista.
+
+MINHA LOJA
+- Nome e cidade: [[loja_nome|nome da loja e cidade]]
+- O que vendo e por onde: [[loja_vende|o que vende e por quais canais]]
+- Meta desta semana: [[loja_meta|sua meta da semana]]
+
+O QUE FAZER
+1. Me faça até 6 perguntas curtas, uma por vez, sobre: ticket médio, dias e horários mais fortes, tamanho da equipe, maiores custos, o que mais me tira o sono e o tom com que falo com o cliente.
+2. Depois escreva a FICHA DA LOJA: um texto de até 25 linhas, com títulos, que eu possa colar em qualquer conversa para você já saber quem eu sou.
+3. No fim da ficha, liste o que ficou sem resposta com o título "A CONFIRMAR".
+
+REGRAS
+- Não invente número. Se eu não souber, escreva "não informado".
+- Linguagem de dono de restaurante, sem termo técnico.`,
+
+  numerosCliente: `Use o conector da Takeat para buscar os dados da minha loja. Não use número de memória.
+
+PERÍODO
+- Semana fechada: de segunda a domingo da semana passada.
+- Compare com a semana anterior a ela.
+
+O QUE EU QUERO VER
+1. Faturamento, número de pedidos e ticket médio das duas semanas, com a variação em %.
+2. Os 5 produtos mais vendidos da semana e quanto cada um faturou.
+3. Vendas por canal (salão, delivery, retirada), se houver.
+
+COMO ENTREGAR
+- Uma tabela curta e 3 linhas de leitura: o que subiu, o que caiu e o que merece atenção.
+- Diga de onde veio cada número.
+- Se algum dado não vier, diga qual e pare. Não estime.`,
+
+  numerosPlanilha: `Anexei o relatório de vendas do meu negócio, baixado do meu sistema. Leia o arquivo inteiro antes de responder e me diga quais colunas e qual período encontrou.
+
+PERÍODO
+- Semana fechada: a semana completa mais recente do arquivo, de segunda a domingo.
+- Compare com a semana anterior a ela.
+
+O QUE EU QUERO VER
+1. Faturamento, número de pedidos e ticket médio das duas semanas, com a variação em %.
+2. Os 5 produtos mais vendidos da semana e quanto cada um faturou.
+3. Vendas por canal (salão, delivery, retirada), se o arquivo tiver essa informação.
+
+COMO ENTREGAR
+- Uma tabela curta e 3 linhas de leitura: o que subiu, o que caiu e o que merece atenção.
+- Diga de qual coluna veio cada número.
+- Se faltar alguma coluna, diga qual e pare. Não estime.`,
+
+  conta: `Mostre como você chegou no faturamento e no ticket médio da semana: a conta, linha a linha, com os números que usou. Quero conferir com o meu sistema.`,
+
+  projetoTeste: `Sem eu te contar de novo: qual é o nome da minha loja, por quais canais eu vendo e qual é a minha meta desta semana? Diga também de onde você tirou cada resposta.`,
+
+  skill: `Crie uma skill chamada "Responder avaliações no tom da casa" para a minha loja.
+
+O QUE A SKILL FAZ
+Toda vez que eu colar uma avaliação de cliente (do app de delivery, do Google ou do Instagram), ela escreve a resposta pronta para eu copiar.
+
+O JEITO DA CASA
+- Nosso tom em 3 palavras: [[sk_tom|o tom da casa em 3 palavras]]
+- O que nunca prometemos: [[sk_nunca|o que a casa nunca promete]]
+- Como assinamos: [[sk_assina|como a casa assina]]
+
+PASSO A PASSO DA SKILL
+1. Ler a avaliação e dizer em uma linha qual é o assunto: elogio, atraso, erro no pedido, qualidade, atendimento ou preço.
+2. Escrever a resposta em até 4 linhas. Em reclamação: reconhecer, explicar sem desculpa pronta e dizer o que muda. Em elogio: agradecer citando o que a pessoa elogiou.
+3. Se a avaliação citar algo grave (saúde, objeto estranho, cobrança errada), não responder em público: me avisar e sugerir uma mensagem para chamar o cliente no privado.
+4. Entregar 2 opções e uma linha dizendo a diferença entre elas.
+
+REGRAS
+- Nunca inventar o que aconteceu no pedido.
+- Nunca oferecer desconto, cupom ou reembolso sem eu pedir.
+- Sem emoji, a não ser que eu peça.
+
+Antes de criar, me faça as perguntas que faltarem. Depois crie a skill e me diga como salvar.`,
+
+  skillBoa: `Use a skill de avaliações.
+
+AVALIAÇÃO (EXEMPLO)
+5 estrelas. "Pedi pela primeira vez e chegou antes do prazo, tudo quentinho. O molho da casa é sensacional, já virei cliente."`,
+
+  skillRuim: `Use a skill de avaliações.
+
+AVALIAÇÃO (EXEMPLO)
+2 estrelas. "Demorou quase 1 hora e meia e veio faltando a bebida. Liguei e ninguém atendeu. Decepcionado."`,
+
+  painel: `Crie um artefato chamado "Painel de Segunda · [[loja_nome|nome da loja]]". É uma tela única que eu abro toda segunda para começar a semana com a equipe.
+
+O QUE VOCÊ JÁ SABE
+Use a Ficha da loja e os números da semana que levantamos hoje. Os números conferidos são: faturamento [[n_fat|faturamento da semana]], pedidos [[n_ped|pedidos da semana]], ticket médio [[n_ticket|ticket médio]].
+
+O QUE A TELA TEM, NESTA ORDEM
+1. NÚMEROS DA SEMANA: faturamento, pedidos e ticket médio da semana fechada, ao lado da semana anterior, com a variação em % e uma barra mostrando quanto falta para a meta. Metas: [[p_metas|metas de faturamento e de pedidos]].
+2. PRIORIDADE DA SEMANA: uma frase, que eu posso editar.
+3. 3 AÇÕES: cada uma com o que fazer, responsável e prazo. Responsáveis possíveis: [[p_resp|nomes de quem pode ser responsável]]. Posso editar e marcar como feita.
+4. BOTÃO "Copiar pauta para o WhatsApp": copia um texto curto com os números, a prioridade e as 3 ações, pronto para colar no grupo da equipe.
+
+COMO ATUALIZO OS NÚMEROS
+Campos simples no topo para eu digitar os números da semana e da semana anterior. Já deixe preenchido com os números de hoje.
+
+VISUAL
+Simples, legível no celular e no notebook. Cor principal: [[p_cor|cor da sua marca]]. Use o logo que anexei.
+
+REGRAS
+- Não invente número. O que eu não informei fica em branco.
+- Sem login e sem cadastro.
+- Tudo em português do Brasil.
+
+Antes de criar, me diga em 5 linhas o que entendeu e me faça as perguntas que faltarem.`,
+
+  ajustes: [
+    ["Sugerir a prioridade", `Com base nos números da semana e na minha Ficha da loja, sugira 3 opções de prioridade da semana. Eu escolho uma e você coloca no painel.`],
+    ["Sugerir as 3 ações", `Para a prioridade que está no painel, sugira 3 ações que caibam nesta semana. Cada uma com responsável e prazo. Use só os responsáveis que eu informei.`],
+    ["Melhorar a pauta do WhatsApp", `Deixe o texto do botão do WhatsApp mais curto: no máximo 10 linhas, com os 3 números, a prioridade e as 3 ações com o nome do responsável em negrito.`],
+    ["Ajustar para o celular", `Abri o painel no celular e ficou apertado. Reorganize para caber em uma coluna, com os números em destaque no topo.`],
+    ["Guardar o que eu digito", `Quero que os números, a prioridade e as ações que eu digito continuem lá quando eu abrir o painel de novo. Me explique em 2 linhas como isso vai funcionar antes de mudar.`]
+  ],
+
+  auditoria: `Antes de eu usar o painel de verdade, faça uma revisão completa da versão atual. Agora você é um revisor exigente: procure problema, não elogio.
+
+1. CONTAS
+Liste cada conta que o painel faz (variação em %, ticket médio, quanto falta para a meta) com a fórmula em linguagem simples. Para cada uma, crie um teste com números fáceis de conferir de cabeça.
+
+2. O QUE PODE QUEBRAR
+Diga o que acontece hoje com: campo vazio, número com vírgula (1.250,50), zero, meta em branco e semana anterior sem dados.
+
+3. BOTÃO DO WHATSAPP
+Mostre o texto exato que o botão copia com os números de hoje. Confira se bate com o que está na tela.
+
+4. NÚMEROS
+Aponte qualquer número que eu não informei e que está no painel.
+
+ENTREGA
+Uma tabela com: problema, gravidade (alta, média ou baixa) e como corrigir. Não altere o painel ainda. Espere eu escolher o que corrigir.`
+};
+
+const J = [
+  { id: "b0", num: "00", title: "Antes de começar", when: "até 12h do dia 15", steps: [
+    { id: "perfil", num: "0.1", title: "Entre com o seu nome", sub: "Seu perfil na turma · 3 min", content: [
+      { t: "perfil" },
+      { t: "h2", text: "A tarde em 4 entregas" },
+      { t: "tbl", headers: ["Horário", "Bloco", "Você sai com"], rows: [
+        ["9h00 a 11h00", "Prévia para iniciantes (opcional)", "Conta criada e tudo pronto"],
+        ["14h00", "Abertura com Miguel Carvalho", "A Takeat e a cultura de IA"],
+        ["14h15", "Bloco 1 · Claude do zero e contexto", "E1 · Ficha da loja"],
+        ["14h50", "Bloco 2 · Dados e conectores", "E2 · Números da semana conferidos"],
+        ["15h30", "Convidado: Willian, da AI Builders", "Um caso real de restaurante"],
+        ["15h55", "Bloco 3 · Projetos e skills", "E3 · Skill da casa rodando"],
+        ["16h35", "Bloco 4 · Artefatos", "E4 · Painel de Segunda pronto"],
+        ["17h35", "Plano de uso e certificado", "Seu certificado de 4 horas"]
+      ]},
+      { t: "callout", v: "info", title: "Como usar esta plataforma", body: "Siga as etapas na ordem. Em cada uma tem um pedido pronto: você preenche no máximo 3 campos, copia e cola no Claude. Tudo o que você escreve aqui fica salvo sozinho." }
+    ]},
+    { id: "preparo", num: "0.2", title: "Deixe tudo pronto", sub: "Pré-trabalho · 15 min · prazo: 12h do dia 15", content: [
+      { t: "text", body: "A tarde é mão na massa do primeiro ao último minuto. Quem chega com isto pronto aproveita as 4 horas inteiras." },
+      { t: "checklist", key: "pre", items: [
+        { id: "grupo", label: "Entrei no grupo exclusivo da turma" },
+        { id: "conta", label: "Criei minha conta no Claude e consegui entrar pelo notebook" },
+        { id: "plano", label: "Estou no plano Pro (recomendado para a tarde inteira)" },
+        { id: "form", label: "Respondi o formulário sobre a minha loja" },
+        { id: "dados", label: "Cliente Takeat: testei meu login do sistema. Não sou cliente: baixei o relatório de vendas do meu negócio" },
+        { id: "logo", label: "Separei o logo da minha loja em uma pasta fácil de achar" },
+        { id: "note", label: "Vou participar pelo notebook, com carregador e internet estável" }
+      ]},
+      { t: "dadosProprios" },
+      { t: "h2", text: "Links da turma" },
+      { t: "links" },
+      { t: "callout", v: "warning", title: "Nunca usou o Claude?", body: "Às 9h do dia 15 tem uma prévia ao vivo de 2 horas. A gente cria a conta junto, do zero, e tira as dúvidas com calma. É opcional e já está incluída." }
+    ]},
+    { id: "glossario", num: "0.3", title: "Glossário sem palavra difícil", sub: "Os nomes que você vai ouvir hoje · 4 min", content: [
+      { t: "text", body: "Cada ferramenta do Claude tem um nome. A gente usa o nome certo e explica do jeito que se fala na cozinha." },
+      { t: "cards", items: [
+        { k: "Modelo", title: "O cozinheiro da vez", body: "O Claude tem mais de um modelo. Um é mais rápido, outro é mais caprichado. Você escolhe conforme o pedido." },
+        { k: "Contexto", title: "A passagem de turno", body: "O que o Claude precisa saber antes de trabalhar: quem é você, a sua loja e o que você quer. Sem isso, ele chuta." },
+        { k: "Conector", title: "O cabo", body: "Liga o Claude ao seu sistema, à planilha ou ao e-mail, para ele buscar o dado direto na fonte." },
+        { k: "MCP", title: "O padrão da tomada", body: "É o padrão que faz os conectores encaixarem. Você não precisa mexer nele, só saber que existe." },
+        { k: "Projeto", title: "A pasta da loja", body: "Um lugar onde o Claude guarda as instruções e os arquivos da sua loja. Toda conversa ali já começa sabendo quem você é." },
+        { k: "Skill", title: "A ficha técnica", body: "Um passo a passo que você ensina uma vez. O Claude repete do mesmo jeito sempre que você pedir." },
+        { k: "Plugin", title: "O kit pronto", body: "Um pacote que junta várias skills e conexões para instalar de uma vez." },
+        { k: "Artefato", title: "O prato pronto", body: "O que o Claude entrega para usar: um painel, uma planilha, uma página. O Painel de Segunda é um artefato." },
+        { k: "API", title: "A porta de serviço", body: "Por onde um sistema conversa com outro. Hoje você não vai precisar abrir essa porta." }
+      ]}
+    ]}
+  ]},
+  { id: "b1", num: "01", title: "Claude do zero e contexto", when: "14h15 a 14h50", steps: [
+    { id: "conhecer", num: "1.1", title: "Sua primeira conversa", sub: "Modelos e o primeiro pedido · 10 min", content: [
+      { t: "text", body: "Antes de pedir qualquer coisa da sua loja, entenda onde você está pisando. Acompanhe a tela do apresentador." },
+      { t: "steps", items: [
+        "Abra o Claude no notebook e comece uma <b>conversa nova</b>.",
+        "Ache o <b>seletor de modelo</b>, perto da caixa de mensagem. Veja as opções: o apresentador mostra qual usar em cada situação.",
+        "Cole o pedido abaixo e envie.",
+        "Responda às 3 perguntas do Claude com a realidade da sua loja."
+      ]},
+      { t: "prompt", label: "Pedido · primeira conversa", code: "primeira" },
+      { t: "cards", items: [
+        { k: "Pedido do dia a dia", title: "Modelo mais rápido", body: "Responder avaliação, resumir um texto, tirar uma dúvida." },
+        { k: "Pedido que pede capricho", title: "Modelo mais inteligente", body: "Analisar números, montar o painel, revisar uma decisão." }
+      ]}
+    ]},
+    { id: "ficha", num: "1.2", title: "Ficha da loja", sub: "O Claude aprende quem você é · 25 min", entrega: "E1", content: [
+      { t: "text", body: "Pedido bom tem contexto. Em vez de explicar a sua loja toda vez, você vai escrever isso uma vez só, com a ajuda do próprio Claude." },
+      { t: "fields", title: "Preencha 3 campos", fields: [
+        { key: "loja_nome", label: "Nome da loja e cidade", ph: "Ex.: Cantina da Lu, Vitória (ES)" },
+        { key: "loja_vende", label: "O que você vende e por onde", ph: "Ex.: massas e risotos, salão de 60 lugares e delivery pelos apps" },
+        { key: "loja_meta", label: "Sua meta desta semana", ph: "Ex.: faturar R$ 45 mil e passar de 900 pedidos" }
+      ]},
+      { t: "prompt", label: "Pedido 1 · a entrevista", code: "ficha" },
+      { t: "steps", items: [
+        "Copie o pedido e cole em uma conversa nova no Claude.",
+        "Responda às perguntas dele. Não sabe um número? Diga que não sabe.",
+        "Quando a ficha sair, leia inteira. Achou algo errado? Peça para corrigir.",
+        "Copie a ficha final e cole no campo abaixo. Você vai usar de novo nos blocos 3 e 4."
+      ]},
+      { t: "field", key: "ficha", label: "Cole aqui a sua Ficha da loja", multi: true, ph: "FICHA DA LOJA\n\nQuem somos...\nCanais...\nMetas...", hint: "Não cole dado pessoal de cliente ou de funcionário (CPF, telefone, salário)." },
+      { t: "entrega", key: "e1", title: "E1 · Ficha da loja", items: [
+        "A ficha tem o nome da loja, o que vende e os canais",
+        "A meta da semana está escrita com número",
+        "Li a ficha inteira e não tem número inventado",
+        "Colei a ficha no campo acima"
+      ]}
+    ]}
+  ]},
+  { id: "b2", num: "02", title: "Dados e conectores", when: "14h50 a 15h30", steps: [
+    { id: "conectar", num: "2.1", title: "Ligue o Claude aos seus números", sub: "Conector ou planilha · 15 min", content: [
+      { t: "text", body: "Conector é o cabo que liga o Claude à fonte do dado. Com ele, o Claude busca o número no seu sistema em vez de depender do que você digita." },
+      { t: "fonte" }
+    ]},
+    { id: "numeros", num: "2.2", title: "Números da semana", sub: "Semana fechada contra a anterior · 25 min", entrega: "E2", content: [
+      { t: "text", body: "Agora o Claude trabalha com dado de verdade. O número só vale depois que você confere." },
+      { t: "promptFonte" },
+      { t: "h2", text: "Confira você" },
+      { t: "steps", items: [
+        "Abra o seu sistema ou a planilha em outra aba.",
+        "Compare o <b>faturamento</b> e o <b>número de pedidos</b> da semana com o que o Claude trouxe.",
+        "Não bateu? Use o pedido abaixo e ache a diferença junto com ele.",
+        "Bateu? Anote os 3 números. Eles vão direto para o seu painel."
+      ]},
+      { t: "prompt", label: "Pedido 2 · mostre a conta", code: "conta" },
+      { t: "fields", title: "Os 3 números conferidos", fields: [
+        { key: "n_fat", label: "Faturamento da semana", ph: "Ex.: R$ 41.380" },
+        { key: "n_ped", label: "Pedidos da semana", ph: "Ex.: 842" },
+        { key: "n_ticket", label: "Ticket médio", ph: "Ex.: R$ 49,14" }
+      ]},
+      { t: "entrega", key: "e2", title: "E2 · Números da semana conferidos", items: [
+        "O Claude trouxe faturamento, pedidos e ticket médio das duas semanas",
+        "Conferi 2 números com o meu sistema ou com a planilha",
+        "Anotei os 3 números nos campos acima"
+      ]}
+    ]}
+  ]},
+  { id: "bc", num: "··", title: "Convidado e pausa", when: "15h30 a 15h55", steps: [
+    { id: "convidado", num: "C", title: "Willian, da AI Builders", sub: "Um caso real · 15 min, depois pausa de 10", content: [
+      { t: "text", body: "O Willian conta como usa IA na rotina do restaurante dele. Ouça pensando na sua loja e anote uma ideia para testar." },
+      { t: "field", key: "ideia_convidado", label: "Uma ideia que eu quero testar na minha loja", multi: true, ph: "Escreva em uma ou duas frases" },
+      { t: "callout", v: "success", title: "Pausa de 10 minutos", body: "Levante, tome uma água. Voltamos às 15h55 para o Bloco 3." }
+    ]}
+  ]},
+  { id: "b3", num: "03", title: "Projetos e skills", when: "15h55 a 16h35", steps: [
+    { id: "projeto", num: "3.1", title: "A pasta da loja", sub: "Um projeto com o seu contexto fixo · 15 min", content: [
+      { t: "text", body: "Projeto é a pasta onde o Claude guarda as instruções e os arquivos da sua loja. Toda conversa aberta ali já começa sabendo quem você é." },
+      { t: "steps", items: [
+        "No Claude, abra <b>Projetos</b> e crie um novo com o nome da sua loja.",
+        "Nas <b>instruções do projeto</b>, cole a sua Ficha da loja. Use o botão abaixo para copiar.",
+        "Em <b>arquivos do projeto</b>, suba o cardápio e, se usou, o relatório de vendas.",
+        "Abra uma conversa <b>dentro do projeto</b> e faça o teste abaixo."
+      ]},
+      { t: "copyFicha" },
+      { t: "prompt", label: "Pedido 3 · teste do projeto", code: "projetoTeste" },
+      { t: "callout", v: "info", title: "O que esperar", body: "O Claude responde as três coisas sem você explicar de novo e diz que tirou das instruções do projeto. Se ele perguntar, a ficha ainda não está nas instruções." }
+    ]},
+    { id: "skill", num: "3.2", title: "Uma skill com o jeito da casa", sub: "Ensine uma vez, use sempre · 25 min", entrega: "E3", content: [
+      { t: "text", body: "Skill é a ficha técnica do Claude: um passo a passo que ele repete do mesmo jeito toda vez. A de hoje responde avaliações de clientes no tom da sua casa." },
+      { t: "callout", v: "warning", title: "Antes de criar", body: "Para criar skills, a opção de criação de arquivos precisa estar ligada na sua conta. O apresentador mostra onde fica. Travou? Use o botão de ajuda no fim desta página." },
+      { t: "fields", title: "Preencha 3 campos", fields: [
+        { key: "sk_tom", label: "O tom da casa em 3 palavras", ph: "Ex.: próximo, direto, bem-humorado" },
+        { key: "sk_nunca", label: "O que a casa nunca promete", ph: "Ex.: prazo de entrega exato, reembolso automático" },
+        { key: "sk_assina", label: "Como a casa assina", ph: "Ex.: Equipe Cantina da Lu" }
+      ]},
+      { t: "prompt", label: "Pedido 4 · crie a skill", code: "skill" },
+      { t: "steps", items: [
+        "Cole o pedido em uma conversa <b>dentro do projeto da loja</b>.",
+        "Responda às perguntas do Claude e deixe ele criar a skill.",
+        "Salve a skill seguindo a tela do apresentador.",
+        "Abra uma conversa nova e rode os dois testes abaixo."
+      ]},
+      { t: "prompt", label: "Teste 1 · elogio", code: "skillBoa" },
+      { t: "prompt", label: "Teste 2 · reclamação", code: "skillRuim" },
+      { t: "entrega", key: "e3", title: "E3 · Skill da casa rodando", items: [
+        "A skill aparece na minha lista de skills",
+        "Respondeu o elogio citando o que o cliente elogiou",
+        "Respondeu a reclamação sem prometer nada que a casa não promete",
+        "As respostas soam como a minha loja falando"
+      ]}
+    ]}
+  ]},
+  { id: "b4", num: "04", title: "Artefatos: o Painel de Segunda", when: "16h35 a 17h35", steps: [
+    { id: "painel-v1", num: "4.1", title: "A primeira versão do painel", sub: "Do pedido à tela · 20 min", content: [
+      { t: "text", body: "Artefato é o que o Claude entrega pronto para usar. O seu é uma tela para abrir toda segunda: os números da semana, a prioridade, 3 ações e a pauta da equipe em um botão." },
+      { t: "fields", title: "Preencha 3 campos", fields: [
+        { key: "p_metas", label: "Metas da semana: faturamento e pedidos", ph: "Ex.: R$ 45.000 e 900 pedidos" },
+        { key: "p_resp", label: "Quem pode ser responsável por uma ação", ph: "Ex.: Lu (dona), Rafa (cozinha), Bia (salão)" },
+        { key: "p_cor", label: "Cor da sua marca", ph: "Ex.: verde escuro" }
+      ]},
+      { t: "prompt", label: "Pedido 5 · a v1 do painel", code: "painel" },
+      { t: "steps", items: [
+        "Abra uma conversa nova <b>dentro do projeto da loja</b> e escolha o modelo mais inteligente.",
+        "Anexe o <b>logo</b> da loja.",
+        "Cole o pedido. Leia o que o Claude entendeu e responda às perguntas.",
+        "O painel aparece ao lado da conversa. Clique em tudo: campos, ações e o botão do WhatsApp."
+      ]},
+      { t: "callout", v: "info", title: "A v1 nunca sai perfeita", body: "É o ponto de partida. No próximo passo você ajusta, um pedido por vez." }
+    ]},
+    { id: "ajustes", num: "4.2", title: "Ajuste até ficar seu", sub: "Um pedido por vez · 25 min", content: [
+      { t: "text", body: "Peça um ajuste, teste, peça o próximo. Pedir cinco coisas de uma vez é o jeito mais rápido de se perder." },
+      { t: "ajustes" },
+      { t: "callout", v: "warning", title: "Deu erro ou a tela ficou em branco?", body: "Escreva para o Claude exatamente o que você clicou e o que aconteceu. Se ele não resolver em duas tentativas, peça ajuda no botão no fim desta página." }
+    ]},
+    { id: "publicar", num: "4.3", title: "Revise e publique", sub: "Auditoria e link · 15 min", entrega: "E4", content: [
+      { t: "text", body: "Antes de mandar para a equipe, o painel passa por uma revisão. O mesmo Claude que construiu agora procura os problemas." },
+      { t: "prompt", label: "Pedido 6 · auditoria", code: "auditoria" },
+      { t: "steps", items: [
+        "Cole o pedido na mesma conversa do painel.",
+        "Leia a tabela e escolha o que corrigir. Comece pelo que tem gravidade alta.",
+        "Faça um dos testes de conta de cabeça e confira com a tela.",
+        "Publique o artefato seguindo a tela do apresentador e copie o link."
+      ]},
+      { t: "field", key: "painel_link", label: "Link do seu Painel de Segunda", ph: "https://claude.ai/..." },
+      { t: "entrega", key: "e4", title: "E4 · Painel de Segunda pronto", items: [
+        "O painel mostra os números da semana contra a anterior e as metas",
+        "Tem a prioridade e 3 ações, cada uma com responsável",
+        "O botão copia a pauta e eu colei no WhatsApp para testar",
+        "Conferi uma conta de cabeça e bateu",
+        "Publiquei e guardei o link"
+      ]}
+    ]}
+  ]},
+  { id: "b5", num: "05", title: "Encerramento", when: "17h35 a 17h50", steps: [
+    { id: "plano", num: "5.1", title: "Seu plano de uso", sub: "O painel só funciona se virar rotina · 5 min", content: [
+      { t: "text", body: "Decida agora quando e com quem. Quem sai daqui com dia e hora marcados continua usando na semana seguinte." },
+      { t: "fields", title: "3 decisões", fields: [
+        { key: "uso_quando", label: "Dia e hora em que vou abrir o painel", ph: "Ex.: toda segunda, 9h, antes de abrir a casa" },
+        { key: "uso_quem", label: "Quem recebe a pauta no WhatsApp", ph: "Ex.: grupo dos líderes: Rafa, Bia e Dani" },
+        { key: "uso_proxima", label: "A próxima rotina que eu quero passar para o Claude", ph: "Ex.: lista de compras da semana" }
+      ]},
+      { t: "skillsBonus" }
+    ]},
+    { id: "certificado", num: "5.2", title: "Certificado", sub: "Takeat Academy · 4 horas", content: [
+      { t: "cert" }
+    ]}
+  ]}
+];
+
+/* ============================== ESTADO ============================== */
+const LKEY = "takeat_imersao_claude_1512_v1";
+const blank = () => ({ f: {}, c: {}, d: {}, help: null, updatedAt: 0 });
+function readLocal(k) { try { const r = localStorage.getItem(k); return r ? Object.assign(blank(), JSON.parse(r)) : null; } catch (e) { return null; } }
+let localKey = LKEY;
+let S = readLocal(LKEY) || blank();
+function hasContent(st) { return !!st && (Object.keys(st.f || {}).length > 0 || Object.keys(st.c || {}).length > 0 || Object.keys(st.d || {}).length > 0); }
+function saveLocal() { try { localStorage.setItem(localKey, JSON.stringify(S)); } catch (e) {} }
+function touch() { S.updatedAt = Date.now(); saveLocal(); Cloud.schedule(); }
+const snapshotState = st => { st = st || S; return JSON.parse(JSON.stringify({ f: st.f, c: st.c, d: st.d, help: st.help, updatedAt: st.updatedAt })); };
+
+const STEPS = [];
+J.forEach(b => b.steps.forEach(s => STEPS.push({ b, s })));
+const ENTREGAS = STEPS.filter(x => x.s.entrega).map(x => ({ code: x.s.entrega, id: x.s.id, title: x.s.title }));
+const findIdx = id => STEPS.findIndex(x => x.s.id === id);
+const doneCount = st => STEPS.filter(x => (st || S).d[x.s.id]).length;
+const entregasOf = st => { const o = {}; ENTREGAS.forEach(e => { o[e.code] = !!(st || S).d[e.id]; }); return o; };
+const allEntregas = st => ENTREGAS.every(e => (st || S).d[e.id]);
+
+/* ============================== UTIL ============================== */
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fvOf = (st, k) => String((st.f || {})[k] || "");
+const fv = k => fvOf(S, k);
+const safeUrl = u => /^https:\/\//i.test(String(u || "").trim()) ? String(u).trim() : "";
+const fmtTime = ms => { if (!ms) return ""; const d = new Date(ms); return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) + " às " + d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }); };
+function announce(msg) { const l = document.getElementById("live"); if (l) { l.textContent = ""; setTimeout(() => { l.textContent = msg; }, 30); } }
+function copyText(text, btn) {
+  const done = () => { announce("Copiado"); if (!btn) return; const o = btn.dataset.label || btn.textContent; btn.dataset.label = o; btn.textContent = "Copiado"; btn.classList.add("ok"); setTimeout(() => { btn.textContent = o; btn.classList.remove("ok"); }, 1600); };
+  const fallback = () => { const ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch (e) {} ta.remove(); done(); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+}
+/* Pedidos: [[campo|texto de reserva]] vira o valor do campo ou [texto de reserva] */
+function fillPrompt(tpl) {
+  let missing = 0;
+  const text = tpl.replace(/\[\[(\w+)\|([^\]]+)\]\]/g, (_, k, ph) => { const v = fv(k).trim(); if (!v) { missing++; return "[" + ph + "]"; } return v; });
+  const html = esc(tpl).replace(/\[\[(\w+)\|([^\]]+)\]\]/g, (_, k, ph) => { const v = fv(k).trim(); return v ? esc(v) : "<mark>[" + ph + "]</mark>"; });
+  return { text, html, missing };
+}
+const PROMPTS = [];
+function promptHTML(label, tpl) {
+  const i = PROMPTS.length; PROMPTS.push(tpl);
+  const p = fillPrompt(tpl);
+  return `<div class="code" data-prompt="${i}"><div class="bar2"><span>${esc(label)}<span class="miss">${p.missing ? " · faltam " + p.missing + " campos" : ""}</span></span><button class="copy" data-copyprompt="${i}">Copiar</button></div><pre tabindex="0">${p.html}</pre></div>`;
+}
+function refreshPrompts() {
+  document.querySelectorAll("[data-prompt]").forEach(el => {
+    const p = fillPrompt(PROMPTS[Number(el.dataset.prompt)]);
+    el.querySelector("pre").innerHTML = p.html;
+    el.querySelector(".miss").textContent = p.missing ? " · faltam " + p.missing + " campos" : "";
+  });
+}
+function fieldHTML(f) {
+  const id = "f_" + f.key, v = esc(fv(f.key));
+  const input = f.multi
+    ? `<textarea id="${id}" data-field="${f.key}" placeholder="${esc(f.ph || "")}">${v}</textarea>`
+    : `<input id="${id}" type="text" data-field="${f.key}" placeholder="${esc(f.ph || "")}" value="${v}" ${f.key === "nome" ? 'autocomplete="name"' : ""}>`;
+  return `<div class="fwrap"><label for="${id}">${esc(f.label)}</label>${input}${f.hint ? `<small>${esc(f.hint)}</small>` : ""}</div>`;
+}
+function checklistHTML(key, items) {
+  const st = S.c[key] || {};
+  return `<div class="checks">${items.map(it => `<label class="chk ${st[it.id] ? "on" : ""}"><input type="checkbox" data-check="${key}" data-id="${it.id}" ${st[it.id] ? "checked" : ""}><span>${esc(it.label)}</span></label>`).join("")}</div>`;
+}
+function linkHTML(href, label, desc) {
+  const u = safeUrl(href);
+  return u ? `<a class="lnk" href="${esc(u)}" target="_blank" rel="noopener noreferrer"><span><b>${esc(label)}</b><small>${esc(desc)}</small></span><span class="go">Abrir ↗</span></a>`
+           : `<div class="lnk off"><span><b>${esc(label)}</b><small>${esc(desc)}</small></span><span class="go">Chega no grupo</span></div>`;
+}
+const isCliente = () => fv("cliente") === "sim";
+
+/* ============================== NUVEM (db + user) ============================== */
+const Cloud = {
+  db: null, user: null, uid: null, ref: null, mode: "connecting", /* connecting | cloud | local | denied | error */
+  lastSaved: 0, timer: null, inflight: false, dirty: false, retries: 0, isMonitor: false,
+  async init() {
+    const giveUp = setTimeout(() => { if (this.mode === "connecting") { this.mode = "local"; status(); } }, 10000);
+    const end = m => { clearTimeout(giveUp); this.mode = m; status(); };
+    if (!window.claude || typeof window.claude.use !== "function") return end("local");
+    try {
+      const [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]);
+      this.db = db; this.user = user;
+      if (user) { try { this.isMonitor = !!(await user.canEdit()) || !!(await user.isOwner()); } catch (e) {} try { this.uid = await user.id(); } catch (e) {} }
+      if (this.isMonitor) { renderSide(); if (db) panelSubscribe(); }
+      if (!db || !this.uid) return end("local");
+      this.ref = db.doc("participantes/" + this.uid);
+      const myKey = LKEY + "_" + this.uid;
+      let best = readLocal(myKey) || (hasContent(S) ? S : null);
+      let remote = null, answered = false;
+      try { const snap = await this.ref.get(); answered = !(snap.metadata && snap.metadata.fromCache); remote = snap.exists ? snap.data() : null; } catch (e) {}
+      const rs = remote && remote.state ? Object.assign(blank(), JSON.parse(JSON.stringify(remote.state))) : null;
+      if (rs && (!best || (rs.updatedAt || 0) >= (best.updatedAt || 0))) best = rs;
+      if (best) S = Object.assign(blank(), JSON.parse(JSON.stringify(best)));
+      localKey = myKey; saveLocal();
+      this.lastSaved = rs ? (rs.updatedAt || 0) : 0;
+      end("cloud");
+      if (answered && hasContent(S) && (!rs || (S.updatedAt || 0) > (rs.updatedAt || 0))) this.schedule(0);
+      rerender();
+    } catch (e) { end("local"); }
+  },
+  schedule(ms) {
+    if (!this.ref || this.mode === "denied") { status(); return; }
+    this.dirty = true; clearTimeout(this.timer);
+    this.timer = setTimeout(() => this.flush(), ms == null ? 1200 : ms);
+    status();
+  },
+  async flush() {
+    if (!this.ref || this.inflight || !this.dirty) return;
+    this.inflight = true; this.dirty = false; status();
+    let etapa = ""; STEPS.forEach(x => { if (S.d[x.s.id]) etapa = x.s.num + " " + x.s.title; });
+    const body = { v: 1, updatedAt: new Date(S.updatedAt || Date.now()).toISOString(), nome: fv("nome").slice(0, 120), loja: fv("loja").slice(0, 120), cliente: fv("cliente") || null,
+      progresso: doneCount(), total: STEPS.length, entregas: entregasOf(), etapa, help: S.help || null, state: snapshotState() };
+    if (JSON.stringify(body).length > 200000) { this.inflight = false; this.mode = "error"; status(); return; }
+    try { await this.ref.set(body); this.lastSaved = Date.now(); this.mode = "cloud"; this.retries = 0; }
+    catch (e) {
+      const code = e && e.code;
+      if (code === "invalid_argument" || code === "not_granted" || code === "permission_denied") this.mode = "denied";
+      else if (code === "revoked" || code === "capability_disabled" || code === "capability_removed") { this.mode = "local"; this.ref = null; }
+      else { this.mode = "error"; this.dirty = true; this.retries++; if (this.retries <= 6) { clearTimeout(this.timer); this.timer = setTimeout(() => this.flush(), 1500 * this.retries + Math.random() * 1000); } }
+    }
+    this.inflight = false;
+    if (this.dirty && this.mode === "cloud") this.schedule(300);
+    status();
+  }
+};
+window.addEventListener("pagehide", () => { if (Cloud.dirty) Cloud.flush(); });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && Cloud.dirty) Cloud.flush(); });
+
+const backupCode = () => JSON.stringify({ takeat1512: 1, nome: fv("nome"), loja: fv("loja"), state: snapshotState() });
+function status() {
+  const chip = document.getElementById("sync"); if (!chip) return;
+  const m = Cloud.mode; let cls, txt;
+  if (m === "connecting") { cls = "wait"; txt = "Conectando…"; }
+  else if (m === "cloud" && (Cloud.inflight || Cloud.dirty)) { cls = "wait"; txt = "Salvando…"; }
+  else if (m === "cloud") { cls = "ok"; txt = "Salvo na nuvem"; }
+  else if (m === "local") { cls = "warn"; txt = "Salvo neste navegador"; }
+  else if (m === "denied") { cls = "bad"; txt = "Sem permissão para a nuvem"; }
+  else { cls = "bad"; txt = "Erro ao salvar. Tentando de novo"; }
+  chip.className = "sync " + cls; chip.querySelector(".t").textContent = txt; chip.setAttribute("aria-label", txt + ". Ver detalhes");
+  const pop = document.getElementById("syncPop"); if (pop && !pop.hidden) pop.innerHTML = syncHelpHTML();
+}
+function syncHelpHTML() {
+  const m = Cloud.mode; let body;
+  if (m === "cloud") body = `<p><b>Suas respostas estão salvas na sua conta.</b> Se abrir esta página em outro computador com a mesma conta do Claude, tudo continua de onde parou. Os monitores da turma veem o seu progresso para ajudar quem travar.</p>${Cloud.lastSaved ? `<p class="muted">Última gravação: ${esc(fmtTime(Cloud.lastSaved))}</p>` : ""}`;
+  else if (m === "connecting") body = `<p>Conectando. Enquanto isso, tudo o que você escreve já fica salvo neste navegador.</p>`;
+  else if (m === "denied") body = `<p><b>Sua conta ainda não tem permissão para salvar na nuvem.</b> Suas respostas estão guardadas neste navegador. Avise um monitor e envie o código de backup para ele.</p>`;
+  else if (m === "local") body = `<p><b>Suas respostas estão salvas só neste navegador.</b> Não troque de computador nem limpe o histórico até o fim da tarde. Se um monitor pedir, envie o código de backup.</p>`;
+  else body = `<p><b>Não deu para salvar na nuvem agora.</b> Nada foi perdido: segue salvo neste navegador e uma nova tentativa acontece sozinha.</p>`;
+  return `${body}<div class="row">${m !== "cloud" && m !== "connecting" ? `<button class="btn sm" data-backup="1">Copiar código de backup</button>` : ""}<button class="btn ghost sm" data-closepop="1">Fechar</button></div>`;
+}
+
+/* ============================== BLOCOS ============================== */
+const R = {
+  text: b => `<p>${b.body}</p>`,
+  h2: b => `<h2>${esc(b.text)}</h2>`,
+  callout: b => `<div class="callout ${b.v || ""}">${b.title ? `<b class="t">${esc(b.title)}</b>` : ""}<p>${esc(b.body)}</p></div>`,
+  steps: b => `<ol class="steps">${b.items.map(i => `<li>${i}</li>`).join("")}</ol>`,
+  cards: b => `<div class="grid">${b.items.map(i => `<div class="tile"><div class="k">${esc(i.k)}</div><h4>${esc(i.title)}</h4><p>${esc(i.body)}</p></div>`).join("")}</div>`,
+  tbl: b => `<div class="tbl"><table><thead><tr>${b.headers.map(h => `<th scope="col">${esc(h)}</th>`).join("")}</tr></thead><tbody>${b.rows.map(r => `<tr>${r.map((c, i) => i === 0 ? `<td class="num">${esc(c)}</td>` : `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`,
+  prompt: b => promptHTML(b.label, P[b.code]),
+  field: b => fieldHTML(b),
+  fields: b => `<div class="card"><div class="tag">${esc(b.title)}</div>${b.fields.map(fieldHTML).join("")}</div>`,
+  checklist: b => checklistHTML(b.key, b.items),
+  perfil: () => `<div class="card" id="perfilCard"><div class="tag">Seu perfil</div>
+    ${fieldHTML({ key: "nome", label: "Seu nome completo (vai no certificado)", ph: "Nome e sobrenome" })}
+    ${fieldHTML({ key: "loja", label: "Nome do seu restaurante", ph: "Ex.: Cantina da Lu" })}
+    <div class="fwrap"><span id="opLbl" style="font-weight:600;font-size:15px">Como é a sua operação</span><div class="opts" role="radiogroup" aria-labelledby="opLbl">${OPERACOES.map(o => `<button class="opt ${fv("operacao") === o.id ? "on" : ""}" role="radio" aria-checked="${fv("operacao") === o.id}" data-set="operacao" data-val="${o.id}"><b>${esc(o.nome)}</b><small>${esc(o.d)}</small></button>`).join("")}</div></div>
+    <div class="fwrap"><span id="clLbl" style="font-weight:600;font-size:15px">Você usa o sistema Takeat?</span><div class="opts" role="radiogroup" aria-labelledby="clLbl">
+      <button class="opt ${fv("cliente") === "sim" ? "on" : ""}" role="radio" aria-checked="${fv("cliente") === "sim"}" data-set="cliente" data-val="sim"><b>Sim, sou cliente</b><small>Vou ligar o Claude ao sistema</small></button>
+      <button class="opt ${fv("cliente") === "nao" ? "on" : ""}" role="radio" aria-checked="${fv("cliente") === "nao"}" data-set="cliente" data-val="nao"><b>Ainda não</b><small>Vou usar os dados do meu negócio</small></button></div></div></div>`,
+  links: () => {
+    return `<div style="display:grid;gap:10px">${linkHTML(LINKS.grupo, "Grupo exclusivo da turma", "Avisos, links e suporte no WhatsApp")}${linkHTML("https://claude.ai", "Claude", "Crie a conta e entre pelo notebook")}${linkHTML(LINKS.formulario, "Formulário sobre a sua loja", "5 minutos, ajuda a equipe a te atender melhor")}${!isCliente() && safeUrl(LINKS.planilhaExemplo) ? linkHTML(LINKS.planilhaExemplo, "Planilha de exemplo (plano B)", "Só para quem não conseguiu baixar os próprios dados") : ""}${linkHTML(LINKS.salaPrevia, "Sala da prévia · 9h", "Para quem nunca usou o Claude")}${linkHTML(LINKS.sala, "Sala ao vivo · 14h", "A sala abre às 13h30")}</div>`;
+  },
+  dadosProprios: () => fv("cliente") === "nao" ? `<div class="card"><div class="tag">Não usa o sistema Takeat · traga os seus dados</div><p>Você vai trabalhar com os números do seu próprio negócio. Baixe antes da imersão:</p><ol class="steps"><li><b>O relatório de vendas</b> das últimas 4 semanas, dia a dia: faturamento e número de pedidos.</li><li>Se o seu sistema tiver, baixe também as <b>vendas por produto</b> e <b>por canal</b> (salão, delivery, retirada).</li><li>Formato <b>Excel ou CSV</b>. PDF também serve, mas dá mais trabalho para o Claude ler.</li><li>Onde achar: no seu sistema de gestão ou PDV, no portal do app de delivery ou no relatório da maquininha.</li></ol><p class="muted">Antes de salvar, apague colunas com dado pessoal de cliente: nome, telefone, CPF e endereço.</p></div>` : "",
+  fonte: () => {
+    if (!fv("cliente")) return `<div class="callout warning"><b class="t">Falta uma resposta no seu perfil</b><p>Diga se você usa o sistema Takeat para ver o caminho certo. <a href="#perfil">Responder agora</a>.</p></div>`;
+    return isCliente()
+      ? `<div class="card"><div class="tag">Cliente Takeat · conector</div><ol class="steps"><li>No Claude, abra as configurações e entre em <b>Conectores</b>.</li><li>Procure o conector da <b>Takeat</b> e clique para conectar.</li><li>Entre com o <b>mesmo login e senha do sistema Takeat</b>. Não existe chave ou código para copiar.</li><li>Confira as permissões e autorize a leitura dos dados da sua loja.</li><li>Volte para a conversa e confira se o conector aparece ligado nas ferramentas.</li></ol></div>
+         <div class="callout info"><b class="t">Ninguém vai pedir a sua senha</b><p>Você digita o login só na tela da própria Takeat. Monitor nenhum precisa dela para te ajudar.</p></div>`
+      : `<div class="card"><div class="tag">Sem sistema Takeat · os dados do seu negócio</div><ol class="steps"><li>Separe o <b>relatório de vendas</b> que você baixou do seu sistema, do app de delivery ou da maquininha. O que baixar está na etapa 0.2.</li><li>Abra o arquivo e confira se tem a <b>data</b>, o <b>valor vendido</b> e o <b>número de pedidos</b>.</li><li>Apague colunas com dado pessoal de cliente: nome, telefone, CPF e endereço.</li><li>No Claude, abra uma conversa nova e <b>anexe o arquivo</b> pelo botão de mais, ao lado da caixa de mensagem.</li></ol></div>
+         <div class="callout info"><b class="t">Mesmo caminho, outra fonte</b><p>O conector busca o dado sozinho. O arquivo você anexa. Daqui para frente, as etapas são as mesmas para todo mundo.</p></div>
+         <div class="callout warning"><b class="t">Não conseguiu baixar os seus dados?</b><p>Peça ajuda no botão no fim desta página. Um monitor te passa uma planilha de exemplo para você não ficar parado.</p></div>`;
+  },
+  promptFonte: () => promptHTML("Pedido 1 · números da semana", isCliente() ? P.numerosCliente : P.numerosPlanilha),
+  copyFicha: () => fv("ficha").trim()
+    ? `<div class="row"><button class="btn" data-copyfield="ficha">Copiar minha Ficha da loja</button><span class="muted">É a ficha que você colou na etapa 1.2.</span></div>`
+    : `<div class="callout warning"><b class="t">Sua ficha ainda não está aqui</b><p>Cole a Ficha da loja na <a href="#ficha">etapa 1.2</a> para copiar com um clique.</p></div>`,
+  ajustes: () => `<div style="display:grid;gap:12px">${P.ajustes.map(a => promptHTML("Ajuste · " + a[0], a[1])).join("")}</div>`,
+  entrega: (b, s) => {
+    const st = S.c[b.key] || {}; const n = b.items.filter((_, i) => st["i" + i]).length; const all = n === b.items.length;
+    return `<div class="entrega" id="entrega-${b.key}"><div class="tag">Entrega · está pronta quando</div><h2>${esc(b.title)}</h2>${checklistHTML(b.key, b.items.map((label, i) => ({ id: "i" + i, label })))}<p class="muted" role="status">${all ? "Tudo marcado. Conclua a etapa no botão abaixo." : n + " de " + b.items.length + " marcados. A etapa libera quando todos estiverem marcados."}</p></div>`;
+  },
+  skillsBonus: () => `<h2>Skills exclusivas da Takeat</h2>${SKILLS_BONUS.length
+    ? `<div style="display:grid;gap:10px">${SKILLS_BONUS.map(k => linkHTML(k.link, k.nome, k.faz)).join("")}</div>`
+    : `<div class="callout"><b class="t">Chegam no grupo da turma</b><p>As skills prontas da Takeat são liberadas para a turma depois da imersão. Você instala do mesmo jeito que salvou a sua hoje.</p></div>`}`,
+  cert: () => {
+    const nome = fv("nome").trim(); const falta = ENTREGAS.filter(e => !S.d[e.id]);
+    if (!nome || falta.length) return `<div class="callout warning"><b class="t">Falta pouco para o certificado</b><p>${!nome ? `Preencha o seu nome na <a href="#perfil">etapa 0.1</a>. ` : ""}${falta.length ? "Conclua as entregas: " + falta.map(e => `<a href="#${e.id}">${esc(e.code)}</a>`).join(", ") + "." : ""}</p></div>
+      <div class="grid">${ENTREGAS.map(e => `<div class="tile"><div class="k">${esc(e.code)}</div><h4>${esc(e.title)}</h4><p>${S.d[e.id] ? "Concluída" : "Pendente"}</p></div>`).join("")}</div>`;
+    return `<div class="callout success"><b class="t">As 4 entregas estão concluídas ❤️</b><p>Você saiu do zero e chegou ao Painel de Segunda. O certificado abaixo é seu.</p></div>
+      <div class="certwrap"><img id="certImg" alt="Certificado Takeat Academy: ${esc(EVENTO.nome)}, ${esc(EVENTO.horas)}, ${esc(nome)}"></div>
+      <div class="row"><button class="btn" data-certpng="1">Baixar certificado</button><span class="muted" id="certMsg" role="status"></span></div>
+      <div class="callout"><p>Para postar: marque a Takeat e conte qual foi a primeira pauta que o seu painel mandou para a equipe.</p></div>`;
+  }
+};
+
+/* ============================== CERTIFICADO (canvas) ============================== */
+const FORK = "M 13.44 28.23 L 31.39 28.23 C 33.78 28.23 35.71 30.21 35.66 32.60 L 34.21 93.70 L 55.01 93.70 L 55.01 17.92 C 55.01 15.56 56.92 13.65 59.28 13.65 L 77.11 13.65 C 79.47 13.65 81.38 15.56 81.38 17.92 L 81.38 93.70 L 102.25 93.70 L 100.58 6.33 C 100.53 3.95 102.46 1.99 104.84 1.99 L 122.75 1.99 C 125.05 1.99 126.92 3.80 127.01 6.09 C 127.01 6.09 129.56 73.47 130.96 109.13 C 132.37 144.79 89.10 152.86 89.10 152.86 L 90.21 183.91 C 90.35 187.68 87.32 190.82 83.55 190.82 L 53.06 190.82 C 49.28 190.82 46.26 187.69 46.39 183.92 L 47.48 152.86 C 47.48 152.86 3.70 144.77 5.42 109.13 C 7.15 73.5 9.18 32.29 9.18 32.29 C 9.29 30.02 11.16 28.23 13.44 28.23";
+const Cert = {
+  async draw() {
+    const W = 1600, H = 1131, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
+    try { await Promise.all([document.fonts.load('800 80px "Geist"'), document.fonts.load('500 26px "Geist"'), document.fonts.load('600 20px "Geist Mono"')]); } catch (e) {}
+    x.fillStyle = "#0D0B0B"; x.fillRect(0, 0, W, H);
+    const g = x.createRadialGradient(W * .8, -60, 40, W * .8, -60, 900); g.addColorStop(0, "rgba(232,69,58,.38)"); g.addColorStop(1, "rgba(232,69,58,0)"); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    x.strokeStyle = "rgba(255,255,255,.035)"; x.lineWidth = 1.5;
+    const r = 46, hw = r * Math.sqrt(3) / 2;
+    for (let row = -1, y = 0; y < H + r * 2; row++, y = row * r * 1.5) for (let cx = (row % 2 ? hw : 0) - hw; cx < W + hw * 2; cx += hw * 2) { x.beginPath(); for (let i = 0; i < 6; i++) { const a = Math.PI / 3 * i + Math.PI / 6; x[i ? "lineTo" : "moveTo"](cx + r * Math.cos(a), y + r * Math.sin(a)); } x.closePath(); x.stroke(); }
+    x.strokeStyle = "#322A2A"; x.lineWidth = 2; x.strokeRect(44, 44, W - 88, H - 88);
+    x.save(); x.translate(110, 104); x.scale(.34, .34); x.fillStyle = "#F3EFEA"; x.fill(new Path2D(FORK)); x.restore();
+    x.fillStyle = "#F3EFEA"; x.textBaseline = "alphabetic";
+    x.font = '800 44px "Geist", Arial, sans-serif'; x.fillText("AI", 168, 160);
+    x.font = '600 22px "Geist Mono", monospace'; x.fillText("B U I L D E R S", 226, 160);
+    x.font = '600 20px "Geist Mono", monospace'; x.fillStyle = "#A9A09B"; x.textAlign = "right"; x.fillText("TAKEAT ACADEMY", W - 110, 160); x.textAlign = "left";
+    x.fillStyle = "#E8453A"; x.font = '600 22px "Geist Mono", monospace'; x.fillText("CERTIFICADO DE CONCLUSÃO", 110, 330);
+    x.fillStyle = "#F3EFEA"; x.font = '500 30px "Geist", Arial, sans-serif'; x.fillText("Certificamos que", 110, 410);
+    const nome = fv("nome").trim() || "Participante"; let size = 92; x.font = `800 ${size}px "Geist", Arial, sans-serif`;
+    while (x.measureText(nome).width > W - 220 && size > 44) { size -= 4; x.font = `800 ${size}px "Geist", Arial, sans-serif`; }
+    x.fillText(nome, 110, 520);
+    const loja = fv("loja").trim(); x.fillStyle = "#A9A09B"; x.font = '500 30px "Geist", Arial, sans-serif'; if (loja) x.fillText(loja.slice(0, 70), 110, 572);
+    x.fillStyle = "#F3EFEA"; x.font = '500 30px "Geist", Arial, sans-serif'; x.fillText("concluiu a imersão ao vivo", 110, 660);
+    x.font = '800 54px "Geist", Arial, sans-serif'; x.fillText("Claude na prática", 110, 732);
+    x.fillStyle = "#E8453A"; x.fillText("para restaurantes", 110 + x.measureText("Claude na prática ").width, 732);
+    x.fillStyle = "#A9A09B"; x.font = '500 26px "Geist", Arial, sans-serif';
+    x.fillText("Do zero ao Painel de Segunda: contexto, conectores, projetos, skills e artefatos.", 110, 790);
+    const cols = [["CARGA HORÁRIA", EVENTO.horas], ["DATA", EVENTO.data], ["ENTREGAS", "4 de 4 concluídas"]];
+    cols.forEach((col, i) => { const cx = 110 + i * 420; x.fillStyle = "#E8453A"; x.font = '600 18px "Geist Mono", monospace'; x.fillText(col[0], cx, 920); x.fillStyle = "#F3EFEA"; x.font = '700 32px "Geist", Arial, sans-serif'; x.fillText(col[1], cx, 964); });
+    x.fillStyle = "#6E6662"; x.font = '500 18px "Geist Mono", monospace'; x.fillText("takeat.app", 110, 1040);
+    return c;
+  },
+  async preview() { const img = document.getElementById("certImg"); if (!img) return; const c = await this.draw(); const el = document.getElementById("certImg"); if (el) el.src = c.toDataURL("image/png"); },
+  async png(btn) {
+    const msg = document.getElementById("certMsg"); btn.disabled = true;
+    try {
+      const c = await this.draw(); const blob = await new Promise(r => c.toBlob(r, "image/png"));
+      const n = (fv("nome") || "participante").trim().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      const filename = "Certificado-Takeat-Academy-" + (n || "participante") + ".png";
+      let dl = null; try { dl = window.claude && window.claude.use ? await window.claude.use("downloads") : null; } catch (e) {}
+      if (dl) { try { await dl.save({ filename, data: blob }); if (msg) msg.textContent = "Certificado salvo."; return; } catch (e) { if (e && e.code === "declined") return; } }
+      if (!window.claude) { const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); return; }
+      if (msg) msg.textContent = "Não deu para baixar por aqui. Clique com o botão direito na imagem e escolha salvar.";
+    } finally { btn.disabled = false; }
+  }
+};
+
+/* ============================== PAINEL DOS MONITORES ============================== */
+const Panel = { docs: [], unsub: null, loaded: false, timeout: false, err: "", open: {}, importMsg: "", helpN: 0 };
+/* aviso de pedido de ajuda: contador no menu, no título da aba e um toque curto */
+function helpAlert() {
+  const n = Panel.docs.filter(p => p.help).length, more = n > Panel.helpN; Panel.helpN = n;
+  document.title = (n ? "(" + n + ") " : "") + "Imersão Claude na prática";
+  renderSide();
+  if (!more) return;
+  announce("Novo pedido de ajuda");
+  try { const A = window.AudioContext || window.webkitAudioContext; const ac = new A(); const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 880; g.gain.value = .08; o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + .25); setTimeout(() => ac.close(), 600); } catch (e) {}
+}
+function panelSubscribe() {
+  if (Panel.unsub || !Cloud.db) return;
+  const t = setTimeout(() => { if (!Panel.loaded) { Panel.timeout = true; if (current === "monitores") renderPanelBody(); } }, 10000);
+  Panel.unsub = Cloud.db.collection("participantes").onSnapshot(snap => {
+    clearTimeout(t); Panel.loaded = true; Panel.timeout = false; Panel.err = "";
+    Panel.docs = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+    helpAlert();
+    if (current === "monitores") renderPanelBody();
+  }, e => { clearTimeout(t); Panel.loaded = true; Panel.err = (e && e.code) || "erro"; Panel.unsub = null; if (current === "monitores") renderPanelBody(); });
+}
+function panelPage() {
+  if (Cloud.mode === "connecting") return `<div class="eyebrow">Monitores</div><h1 tabindex="-1">Turma ao vivo</h1><p class="lead">Conectando…</p>`;
+  if (!Cloud.isMonitor) return `<div class="eyebrow">Monitores</div><h1 tabindex="-1">Turma ao vivo</h1><div class="callout warning"><p>Esta área é só para a equipe da imersão. <a href="#perfil">Voltar para a trilha</a>.</p></div>`;
+  panelSubscribe();
+  return `<div class="eyebrow">Monitores · ao vivo</div><h1 tabindex="-1">Turma ao vivo</h1><p class="lead">Quem pediu ajuda aparece primeiro. A lista atualiza sozinha.</p><div id="panelBody" class="content"></div>`;
+}
+function summaryOf(p) {
+  const st = Object.assign(blank(), p.state || {}); const lines = [];
+  STEPS.forEach(({ s }) => s.content.forEach(b => (b.t === "field" ? [b] : b.t === "fields" ? b.fields : []).forEach(f => { const v = fvOf(st, f.key).trim(); if (v) lines.push(s.num + " · " + f.label + "\n" + v + "\n"); })));
+  return lines.join("\n") || "Ainda sem respostas escritas.";
+}
+function renderPanelBody() {
+  const el = document.getElementById("panelBody"); if (!el) return;
+  if (!Panel.loaded) { el.innerHTML = Panel.timeout ? `<div class="callout warning"><p>Os dados ainda não chegaram. A lista aparece sozinha quando a nuvem responder.</p></div>` : `<p class="muted">Carregando a turma…</p>`; return; }
+  if (Panel.err) { el.innerHTML = `<div class="callout warning"><p>Não foi possível ler os dados (${esc(Panel.err)}). Recarregue a página.</p></div>`; return; }
+  const docs = Panel.docs.slice().sort((a, b) => (b.help ? 1 : 0) - (a.help ? 1 : 0) || (a.progresso || 0) - (b.progresso || 0));
+  const helpN = docs.filter(p => p.help).length;
+  const active = docs.filter(p => p.updatedAt && Date.now() - Date.parse(p.updatedAt) < 10 * 60 * 1000).length;
+  const stepTitle = id => { const x = STEPS[findIdx(id)]; return x ? x.s.num + " " + x.s.title : ""; };
+  el.innerHTML = `
+    <div class="kpis"><div class="tile"><div class="k">Na plataforma</div><div class="v">${docs.length}</div></div><div class="tile"><div class="k">Ativos em 10 min</div><div class="v">${active}</div></div><div class="tile ${helpN ? "alert" : ""}"><div class="k">Pediram ajuda</div><div class="v">${helpN}</div></div>${ENTREGAS.map(e => `<div class="tile"><div class="k">${esc(e.code)} concluída</div><div class="v">${docs.filter(p => p.entregas && p.entregas[e.code]).length}</div></div>`).join("")}</div>
+    ${docs.length ? `<div class="tbl"><table><thead><tr><th scope="col">Participante</th><th scope="col">Entregas</th><th scope="col">Última etapa concluída</th><th scope="col">Atualizado</th><th scope="col"><span class="sr">Ações</span></th></tr></thead><tbody>${docs.map(p => {
+      const open = !!Panel.open[p.id]; const en = p.entregas || {};
+      return `<tr class="${p.help ? "flag" : ""}"><td><b>${esc(p.nome || "Sem nome")}</b><small class="muted" style="display:block">${esc(p.loja || "")}${p.cliente === "sim" ? " · cliente Takeat" : p.cliente === "nao" ? " · dados próprios" : ""}</small>${p.help ? `<span class="pill flag">Pediu ajuda em ${esc(stepTitle(p.help.step))}</span>` : ""}</td><td>${ENTREGAS.map(e => `<span class="pill ${en[e.code] ? "on" : ""}">${esc(e.code)}</span>`).join("")}</td><td>${esc(p.etapa || "Ainda não concluiu nenhuma")}</td><td class="num">${esc(p.updatedAt ? fmtTime(Date.parse(p.updatedAt)) : "")}</td><td><button class="btn ghost sm" data-popen="${esc(p.id)}" aria-expanded="${open}">${open ? "Fechar" : "Ver respostas"}</button></td></tr>${open ? `<tr><td colspan="5"><div class="code"><pre tabindex="0">${esc(summaryOf(p))}</pre></div></td></tr>` : ""}`;
+    }).join("")}</tbody></table></div>` : `<div class="callout"><p>Ninguém salvou dados ainda. Os participantes aparecem aqui assim que preenchem o perfil.</p></div>`}
+    <h2>Importar backup</h2><p class="muted">Para quem ficou sem salvar na nuvem: a pessoa copia o código de backup no selo de salvamento, no topo, e envia para você.</p>
+    <textarea id="importBox" placeholder='{"takeat1512":1,...}' aria-label="Código de backup"></textarea>
+    <div class="row"><button class="btn" data-import="1">Importar</button><span class="muted" role="status">${esc(Panel.importMsg)}</span></div>`;
+}
+async function doImport() {
+  const box = document.getElementById("importBox"); if (!box || !Cloud.db) return;
+  try {
+    const j = JSON.parse(box.value); if (!j || j.takeat1512 !== 1 || !j.state) throw new Error("x");
+    const st = Object.assign(blank(), j.state); const id = "backup_" + String(j.nome || "sem-nome").toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 40);
+    let etapa = ""; STEPS.forEach(x => { if (st.d[x.s.id]) etapa = x.s.num + " " + x.s.title; });
+    await Cloud.db.doc("participantes/" + id).set({ v: 1, updatedAt: new Date(st.updatedAt || Date.now()).toISOString(), nome: String(j.nome || "").slice(0, 120), loja: String(j.loja || "").slice(0, 120), cliente: fvOf(st, "cliente") || null, progresso: doneCount(st), total: STEPS.length, entregas: entregasOf(st), etapa, help: st.help || null, state: st });
+    Panel.importMsg = "Backup importado.";
+  } catch (e) { Panel.importMsg = "Não deu para importar. Confira se o código veio inteiro."; }
+  renderPanelBody();
+}
+
+/* ============================== RENDER ============================== */
+let current = null;
+function renderTop() {
+  document.getElementById("deliv").innerHTML = ENTREGAS.map(e => `<span class="${S.d[e.id] ? "on" : ""}" title="${esc(e.title)}">${esc(e.code)}</span>`).join("");
+  document.getElementById("deliv").setAttribute("aria-label", "Entregas concluídas: " + ENTREGAS.filter(e => S.d[e.id]).length + " de " + ENTREGAS.length);
+}
+function renderSide() {
+  const side = document.getElementById("side");
+  side.innerHTML = J.map(b => `<div class="blk"><span class="n">${esc(b.num)}</span><span>${esc(b.title)}<small>${esc(b.when)}</small></span></div>${b.steps.map(s => `<a class="st ${current === s.id ? "on" : ""}" href="#${s.id}" ${current === s.id ? 'aria-current="step"' : ""}><span class="dot ${S.d[s.id] ? "done" : ""}"></span><span>${esc(s.title)}</span>${s.entrega ? `<span class="e">${esc(s.entrega)}</span>` : ""}</a>`).join("")}`).join("")
+    + (Cloud.isMonitor ? `<div class="blk"><span class="n">··</span><span>Equipe<small>só monitores</small></span></div><a class="st ${current === "monitores" ? "on" : ""}" href="#monitores"><span class="dot"></span><span>Turma ao vivo</span>${Panel.helpN ? `<span class="e">${Panel.helpN} 🚩</span>` : ""}</a>` : "");
+}
+function stepReady(s) { const e = s.content.find(b => b.t === "entrega"); if (!e) return true; const st = S.c[e.key] || {}; return e.items.every((_, i) => st["i" + i]); }
+function footHTML(s, i) {
+  const done = !!S.d[s.id], ready = stepReady(s), next = STEPS[i + 1], prev = STEPS[i - 1];
+  const helpOn = S.help && S.help.step === s.id;
+  return `<div class="help ${helpOn ? "on" : ""}">${helpOn ? `<span>Pedido de ajuda enviado. ${Cloud.mode === "cloud" ? "Um monitor vai te chamar." : "Avise também no chat da sala: aqui você está sem conexão com a equipe."}</span><button class="btn ghost sm" data-help="off">Já resolvi</button>` : `<span>Travou nesta etapa?</span><button class="btn ghost sm" data-help="on">Pedir ajuda a um monitor</button>`}</div>
+    <div class="donebar"><div class="row">${prev ? `<a class="btn ghost" href="#${prev.s.id}">Voltar</a>` : ""}</div><div class="row"><button class="btn ${done ? "ghost" : ""}" data-done="${s.id}" ${!done && !ready ? "disabled" : ""}>${done ? "Concluída ✓ (desmarcar)" : s.entrega ? "Concluir a entrega " + esc(s.entrega) : "Concluir etapa"}</button>${next ? `<a class="btn ${done ? "" : "ghost"}" href="#${next.s.id}">Próxima: ${esc(next.s.num)} ${esc(next.s.title)}</a>` : ""}</div></div>`;
+}
+function render(focus) {
+  const id = (location.hash || "").slice(1);
+  current = id === "monitores" ? "monitores" : (findIdx(id) >= 0 ? id : STEPS[0].s.id);
+  const page = document.getElementById("page"); PROMPTS.length = 0;
+  if (current === "monitores") { page.innerHTML = panelPage(); renderPanelBody(); }
+  else {
+    const i = findIdx(current), { b, s } = STEPS[i];
+    page.innerHTML = `<div class="eyebrow">${esc(b.num)} · ${esc(b.title)} · ${esc(b.when)}</div><h1 tabindex="-1">${s.entrega ? esc(s.entrega) + " · " : ""}${esc(s.title)}</h1><p class="lead">${esc(s.sub)}</p><div class="content">${s.content.map(blk => R[blk.t](blk, s)).join("")}</div>${footHTML(s, i)}`;
+    if (s.id === "certificado") Cert.preview();
+  }
+  renderSide(); renderTop();
+  if (focus) { window.scrollTo(0, 0); const h = page.querySelector("h1"); if (h) h.focus({ preventScroll: true }); }
+}
+function rerender() { const a = document.activeElement; if (a && a.matches && a.matches("input[type=text], textarea")) { renderSide(); renderTop(); refreshPrompts(); return; } const sel = a && a.dataset && a.dataset.check ? `[data-check="${a.dataset.check}"][data-id="${a.dataset.id}"]` : a && a.dataset && a.dataset.done ? `[data-done="${a.dataset.done}"]` : null;
+  const y = window.scrollY; render(false); window.scrollTo(0, y);
+  if (sel) { const n = document.querySelector(sel); if (n) n.focus({ preventScroll: true }); } }
+
+/* ============================== EVENTOS ============================== */
+document.addEventListener("input", e => {
+  const t = e.target; if (!t.dataset || !t.dataset.field) return;
+  S.f[t.dataset.field] = t.value; touch(); refreshPrompts();
+});
+document.addEventListener("change", e => {
+  const t = e.target; if (!t.dataset) return;
+  if (t.dataset.check) { const k = t.dataset.check; S.c[k] = S.c[k] || {}; S.c[k][t.dataset.id] = t.checked; touch(); rerender(); }
+  /* campo de texto não redesenha a página: redesenhar no blur engoliria o clique no botão seguinte */
+});
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-copyprompt],[data-copyfield],[data-set],[data-done],[data-help],[data-certpng],[data-backup],[data-closepop],[data-popen],[data-import]"); if (!t) return;
+  const d = t.dataset;
+  if (d.copyprompt != null) copyText(fillPrompt(PROMPTS[Number(d.copyprompt)]).text, t);
+  else if (d.copyfield) copyText(fv(d.copyfield), t);
+  else if (d.set) { S.f[d.set] = d.val; touch(); rerender(); }
+  else if (d.done) { const s = STEPS[findIdx(d.done)].s; if (S.d[d.done]) delete S.d[d.done]; else if (stepReady(s)) { S.d[d.done] = Date.now(); if (S.help && S.help.step === d.done) S.help = null; announce("Etapa concluída"); } touch(); rerender(); }
+  else if (d.help) { S.help = d.help === "on" ? { step: current, at: Date.now() } : null; touch(); Cloud.schedule(0); rerender(); }
+  else if (d.certpng) Cert.png(t);
+  else if (d.backup) copyText(backupCode(), t);
+  else if (d.closepop) closePop();
+  else if (d.popen) { Panel.open[d.popen] = !Panel.open[d.popen]; renderPanelBody(); }
+  else if (d.import) doImport();
+});
+const side = document.getElementById("side"), menuBtn = document.getElementById("menuBtn");
+function closeMenu() { side.classList.remove("open"); menuBtn.setAttribute("aria-expanded", "false"); }
+menuBtn.addEventListener("click", () => { const o = side.classList.toggle("open"); menuBtn.setAttribute("aria-expanded", String(o)); });
+side.addEventListener("click", e => { if (e.target.closest("a")) closeMenu(); });
+const syncBtn = document.getElementById("sync"), syncPop = document.getElementById("syncPop");
+function closePop() { syncPop.hidden = true; syncBtn.setAttribute("aria-expanded", "false"); }
+syncBtn.addEventListener("click", () => { if (syncPop.hidden) { syncPop.innerHTML = syncHelpHTML(); syncPop.hidden = false; syncBtn.setAttribute("aria-expanded", "true"); } else closePop(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") { closePop(); closeMenu(); } });
+window.addEventListener("hashchange", () => render(true));
+
+render(false); status(); Cloud.init();
+</script>
+</body>
+</html>
