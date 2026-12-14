@@ -346,28 +346,12 @@ Uma tabela com: problema, gravidade (alta, média ou baixa) e como corrigir. Nã
 };
 
 const J = [
-  { id: "b0", num: "00", title: "Antes de começar", when: "até 12h do dia 15", steps: [
+  { id: "b0", num: "00", title: "Antes de começar", when: "antes das 15h", steps: [
     { id: "perfil", num: "0.1", title: "Entre com o seu nome", sub: "Seu perfil na turma · 3 min", content: [
       { t: "perfil" },
       { t: "callout", v: "info", title: "Como usar esta plataforma", body: "Esta plataforma é o guia da mão na massa, que começa às 15h, depois da aula teórica e do convidado. Siga as etapas na ordem. Em cada uma tem um pedido pronto: você preenche no máximo 3 campos, copia e cola no Claude. Tudo o que você escreve aqui fica salvo sozinho." }
     ]},
-    { id: "preparo", num: "0.2", title: "Deixe tudo pronto", sub: "Pré-trabalho · 15 min · prazo: 12h do dia 15", content: [
-      { t: "text", body: "Depois da aula teórica, é mão na massa até o fim. Quem chega com isto pronto aproveita a tarde inteira." },
-      { t: "checklist", key: "pre", items: [
-        { id: "grupo", label: "Entrei no grupo exclusivo da turma" },
-        { id: "conta", label: "Criei minha conta no Claude e consegui entrar pelo notebook" },
-        { id: "plano", label: "Estou no plano Pro (recomendado para a tarde inteira)" },
-        { id: "form", label: "Respondi o formulário sobre a minha loja" },
-        { id: "dados", label: "Cliente Takeat: testei meu login do sistema. Não sou cliente: baixei o relatório de vendas do meu negócio" },
-        { id: "logo", label: "Separei o logo da minha loja em uma pasta fácil de achar" },
-        { id: "note", label: "Vou participar pelo notebook, com carregador e internet estável" }
-      ]},
-      { t: "dadosProprios" },
-      { t: "h2", text: "Links da turma" },
-      { t: "links" },
-      { t: "callout", v: "warning", title: "Nunca usou o Claude?", body: "Às 9h do dia 15 tem uma prévia ao vivo de 2 horas. A gente cria a conta junto, do zero, e tira as dúvidas com calma. É opcional e já está incluída." }
-    ]},
-    { id: "glossario", num: "0.3", title: "Glossário sem palavra difícil", sub: "Os nomes que você vai ouvir hoje · 4 min", content: [
+    { id: "glossario", num: "0.2", title: "Glossário sem palavra difícil", sub: "Os nomes que você vai ouvir hoje · 4 min", content: [
       { t: "text", body: "Cada ferramenta do Claude tem um nome. A gente usa o nome certo e explica do jeito que se fala na cozinha." },
       { t: "cards", items: [
         { k: "Modelo", title: "O cozinheiro da vez", body: "O Claude tem mais de um modelo. Um é mais rápido, outro é mais caprichado. Você escolhe conforme o pedido." },
