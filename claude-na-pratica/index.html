@@ -821,15 +821,32 @@ const Cert = {
 };
 
 /* ============================== PAINEL DOS MONITORES ============================== */
-const Panel = { docs: [], unsub: null, loaded: false, timeout: false, err: "", open: {}, importMsg: "", helpN: 0 };
-/* aviso de pedido de ajuda: contador no menu, no título da aba e um toque curto */
+const Panel = { docs: [], unsub: null, loaded: false, timeout: false, err: "", open: {}, importMsg: "", helpN: -1 };
+/* aviso de pedido de ajuda: contador no menu, título da aba piscando, som e aviso do sistema (depois de "Ligar alertas") */
+const Alertas = { on: false, ac: null, blink: null, notif: false, seen: {} };
+function alertBeep() {
+  try { const ac = Alertas.ac; if (!ac) return; if (ac.state === "suspended") ac.resume();
+    [0, .32, .64].forEach((t, i) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = i === 1 ? 1175 : 880; g.gain.setValueAtTime(.0001, ac.currentTime + t); g.gain.exponentialRampToValueAtTime(.25, ac.currentTime + t + .02); g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + t + .26); o.connect(g); g.connect(ac.destination); o.start(ac.currentTime + t); o.stop(ac.currentTime + t + .28); });
+  } catch (e) {}
+}
+async function alertasLigar(btn) {
+  try { const A = window.AudioContext || window.webkitAudioContext; Alertas.ac = Alertas.ac || new A(); await Alertas.ac.resume(); } catch (e) {}
+  try { if ("Notification" in window) Alertas.notif = (Notification.permission === "granted") || (await Notification.requestPermission()) === "granted"; } catch (e) { Alertas.notif = false; }
+  Alertas.on = true; alertBeep(); renderPanelBody();
+}
 function helpAlert() {
-  const n = Panel.docs.filter(p => p.help).length, more = n > Panel.helpN; Panel.helpN = n;
-  document.title = (n ? "(" + n + ") " : "") + "Imersão Claude na prática";
+  const pedidos = Panel.docs.filter(p => p.help), n = pedidos.length;
+  const novos = pedidos.filter(p => { const k = p.id + "|" + (p.help.at || ""); if (Alertas.seen[k]) return false; Alertas.seen[k] = 1; return true; });
+  const primeira = Panel.helpN === -1; Panel.helpN = n;
+  clearInterval(Alertas.blink); Alertas.blink = null;
+  const base = (n ? "(" + n + ") " : "") + "Imersão Claude na prática";
+  document.title = base;
+  if (n) { let f = false; Alertas.blink = setInterval(() => { f = !f; document.title = f ? "🚩 " + n + " pedido" + (n > 1 ? "s" : "") + " de ajuda" : base; }, 1000); }
   renderSide();
-  if (!more) return;
+  if (!novos.length || primeira) return;
   announce("Novo pedido de ajuda");
-  try { const A = window.AudioContext || window.webkitAudioContext; const ac = new A(); const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 880; g.gain.value = .08; o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + .25); setTimeout(() => ac.close(), 600); } catch (e) {}
+  alertBeep();
+  if (Alertas.notif) novos.forEach(p => { try { const x = STEPS[findIdx(p.help.step)]; new Notification("🚩 " + (p.nome || "Participante") + " pediu ajuda", { body: (p.loja ? p.loja + " · " : "") + (x ? "Etapa " + x.s.num + " " + x.s.title : ""), tag: "ajuda-" + p.id }); } catch (e) {} });
 }
 function panelSubscribe() {
   if (Panel.unsub || !Cloud.db) return;
@@ -860,7 +877,9 @@ function renderPanelBody() {
   const helpN = docs.filter(p => p.help).length;
   const active = docs.filter(p => p.updatedAt && Date.now() - Date.parse(p.updatedAt) < 10 * 60 * 1000).length;
   const stepTitle = id => { const x = STEPS[findIdx(id)]; return x ? x.s.num + " " + x.s.title : ""; };
-  el.innerHTML = `
+  el.innerHTML = (Alertas.on
+      ? `<div class="callout success"><b class="t">Alertas ligados</b><p>Quando alguém pedir ajuda, toca um som de três notas, o título da aba pisca${Alertas.notif ? " e aparece um aviso no canto da tela" : ""}. Deixe esta aba aberta, com o volume ligado.${Alertas.notif ? "" : " O aviso no canto da tela não foi liberado pelo navegador: fique de olho no som e no título da aba."}</p><div class="row"><button class="btn ghost sm" data-alerta="teste">Testar o som</button></div></div>`
+      : `<div class="callout warning"><b class="t">Ligue os alertas desta tela</b><p>Sem este clique, o navegador bloqueia o som. Ligue uma vez, deixe a aba aberta e o volume ligado.</p><div class="row"><button class="btn" data-alerta="ligar">Ligar alertas</button></div></div>`) + `
     <div class="kpis"><div class="tile"><div class="k">Na plataforma</div><div class="v">${docs.length}</div></div><div class="tile"><div class="k">Ativos em 10 min</div><div class="v">${active}</div></div><div class="tile ${helpN ? "alert" : ""}"><div class="k">Pediram ajuda</div><div class="v">${helpN}</div></div>${ENTREGAS.map(e => `<div class="tile"><div class="k">${esc(e.code)} concluída</div><div class="v">${docs.filter(p => p.entregas && p.entregas[e.code]).length}</div></div>`).join("")}</div>
     ${docs.length ? `<div class="tbl"><table><thead><tr><th scope="col">Participante</th><th scope="col">Entregas</th><th scope="col">Última etapa concluída</th><th scope="col">Atualizado</th><th scope="col"><span class="sr">Ações</span></th></tr></thead><tbody>${docs.map(p => {
       const open = !!Panel.open[p.id]; const en = p.entregas || {};
@@ -953,7 +972,7 @@ async function skillDownload(id, btn) {
   } finally { btn.disabled = false; }
 }
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-copyprompt],[data-copyfield],[data-set],[data-done],[data-help],[data-certpng],[data-skilldl],[data-matdl],[data-backup],[data-closepop],[data-popen],[data-import]"); if (!t) return;
+  const t = e.target.closest("[data-copyprompt],[data-copyfield],[data-set],[data-done],[data-help],[data-certpng],[data-skilldl],[data-matdl],[data-alerta],[data-backup],[data-closepop],[data-popen],[data-import]"); if (!t) return;
   const d = t.dataset;
   if (d.copyprompt != null) copyText(fillPrompt(PROMPTS[Number(d.copyprompt)]).text, t);
   else if (d.copyfield) copyText(fv(d.copyfield), t);
@@ -963,6 +982,7 @@ document.addEventListener("click", e => {
   else if (d.certpng) Cert.png(t);
   else if (d.skilldl) skillDownload(d.skilldl, t);
   else if (d.matdl) matDownload(d.matdl, t);
+  else if (d.alerta) { if (d.alerta === "ligar") alertasLigar(t); else alertBeep(); }
   else if (d.backup) copyText(backupCode(), t);
   else if (d.closepop) closePop();
   else if (d.popen) { Panel.open[d.popen] = !Panel.open[d.popen]; renderPanelBody(); }
