@@ -1,0 +1,475 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Base de conhecimento para restaurantes · Takeat Academy</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;800&family=Geist+Mono:wght@400;600&display=swap"><style>body{margin:0;background:#0D0B0B;color:#F2F2EA;font:17px/1.65 "Geist",system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:820px;margin:0 auto;padding:48px 22px 80px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:36px;font:600 13px/1.2 "Geist Mono",ui-monospace,monospace;letter-spacing:.12em;color:#FF3B3C;text-transform:uppercase}
+.top a{color:#F2F2EA;border:1px solid #353031;border-radius:999px;padding:8px 14px;text-decoration:none;letter-spacing:.04em;text-transform:none}
+.top a:hover{background:#FF3B3C;color:#141213;border-color:#FF3B3C}
+h1{font-size:40px;line-height:1.1;margin:0 0 8px;letter-spacing:-.02em}h1+p{color:#A39E9A;margin-top:0}
+h2{font-size:26px;margin:48px 0 12px;padding-top:20px;border-top:1px solid #2A2526}h3{font-size:20px;margin:32px 0 8px;color:#FF6B6B}
+a{color:#FF6B6B}strong{color:#fff}
+pre{background:#161314;border:1px solid #2A2526;border-radius:12px;padding:46px 16px 16px;overflow:auto;white-space:pre-wrap;font:14px/1.55 "Geist Mono",ui-monospace,monospace;position:relative}
+code{font-family:"Geist Mono",ui-monospace,monospace;font-size:.92em}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:15px;display:block;overflow-x:auto}th,td{border:1px solid #2A2526;padding:8px 10px;text-align:left;vertical-align:top}th{background:#1C1819}
+.cp{position:absolute;top:8px;right:8px;background:#F2F2EA;color:#141213;border:0;border-radius:8px;padding:6px 10px;font:600 13px system-ui;cursor:pointer}
+@media print{body{background:#fff;color:#111}pre,th{background:#f4f4f4;border-color:#ddd}td,th{border-color:#ddd}.top a,.cp{display:none}h3,a{color:#c42}}</style></head><body><main>
+<div class="top"><span>Takeat Academy · AI Builders</span><a href="base-de-conhecimento-restaurantes.md" download>Baixar arquivo (.md) para o projeto</a></div>
+<h1>Base de conhecimento para restaurantes</h1>
+<p>Takeat Academy · Imersão Claude na prática · dezembro de 2026</p>
+<h2>Como usar este documento</h2>
+<p>Este documento dá ao Claude o contexto de mercado que todo restaurante brasileiro compartilha. Ele não tem dado de nenhuma loja. Os dados da loja ficam nos outros arquivos do projeto.</p>
+<p><strong>Instruções para o Claude</strong></p>
+<ul>
+<li>Use este documento como referência de conceitos, contas e regras gerais. Os arquivos da loja e o que o dono informar valem mais do que qualquer média daqui.</li>
+<li>As informações são de dezembro de 2026. Lei, alíquota, prazo e taxa de plataforma mudam. Ao usar qualquer um desses pontos, diga a data da informação e recomende confirmar com o contador, o advogado, o órgão responsável ou a plataforma.</li>
+<li>Faixas de referência de mercado são ponto de partida, não meta. Compare a loja primeiro com ela mesma, depois com a meta que o dono definir, e só então com a faixa de mercado, citando a fonte.</li>
+<li>Quando a dúvida for jurídica, tributária, trabalhista ou sanitária e envolver decisão, organize as perguntas para o profissional em vez de decidir.</li>
+<li>Convenções coletivas, leis estaduais e regras municipais variam por cidade. Este documento traz só a regra federal. Pergunte a cidade e o estado quando isso mudar a resposta.</li>
+</ul>
+<p><strong>Contexto do setor</strong></p>
+<p>A alimentação fora do lar é grande, competitiva e de margem apertada. Segundo a Abrasel, o setor faturou R$ 495 bilhões em 2025, contra R$ 455 bilhões em 2024. Mesmo assim, a rentabilidade oscila mês a mês: na pesquisa nacional da Abrasel de outubro de 2026, 40% das empresas tiveram lucro, 38% ficaram em equilíbrio e 22% operaram com prejuízo. Movimento alto não garante lucro, por isso o controle de custo pesa tanto.</p>
+<h2>Indicadores e contas da operação</h2>
+<h3>CMV: custo da mercadoria vendida</h3>
+<p>É quanto custaram os insumos do que foi vendido no período. Comida, bebida e embalagem entram. Mão de obra fica em linha separada.</p>
+<pre><code class="language-latex">\text{CMV} = \text{Estoque inicial} + \text{Compras} - \text{Estoque final}
+</code></pre>
+<pre><code class="language-latex">\text{CMV \%} = \frac{\text{CMV}}{\text{Faturamento}} \times 100
+</code></pre>
+<p><strong>Faixas de referência.</strong> A cartilha da Abrasel indica CMV entre 25% e 40% do faturamento, conforme o tipo de operação: fast food e autosserviço tendem à parte de baixo, à la carte e cardápio elaborado à parte de cima. Um guia de investimento do Sebrae SP cita faixa de 32% a 45%. Use as faixas como alerta, nunca como meta pronta.</p>
+<p><strong>Leitura.</strong> CMV real acima do teórico (o da ficha técnica) aponta porção maior que a ficha, desperdício, erro de pedido, furto ou compra mais cara. CMV abaixo da faixa pode indicar porção reduzida ou insumo pior que o prometido, o que afeta a recompra.</p>
+<p><strong>Cuidado.</strong> O CMV do mês só é confiável com contagem de estoque no início e no fim. Sem contagem, o número mostra compras, não consumo.</p>
+<h3>Ficha técnica e preço</h3>
+<p>A ficha técnica lista ingredientes, quantidade por porção, fator de perda na limpeza e no preparo, e o custo por porção.</p>
+<pre><code class="language-latex">\text{Custo do ingrediente} = \frac{\text{Quantidade usada} \times \text{Preço por unidade}}{\text{Rendimento}}
+</code></pre>
+<pre><code class="language-latex">\text{Preço para a meta} = \frac{\text{Custo por porção}}{\text{Meta de CMV}}
+</code></pre>
+<p>Exemplo: um prato com R$ 12 de insumos vendido a R$ 40 tem CMV de 30%. Com meta de 30%, o preço já está no ponto. Com meta de 28%, o preço necessário é R$ 12 ÷ 0,28 = R$ 42,86.</p>
+<p>Canal com taxa (marketplace, cartão) reduz o que sobra do preço. Para manter a mesma meta sobre a receita líquida:</p>
+<pre><code class="language-latex">\text{Preço no canal} = \frac{\text{Custo por porção}}{\text{Meta de CMV} \times (1 - \text{taxa do canal})}
+</code></pre>
+<h3>Custo de pessoal</h3>
+<p>Salários, encargos, benefícios e extras da equipe. O mesmo guia do Sebrae SP cita faixa de 18% a 30% do faturamento. A soma de CMV e custo de pessoal é o principal bloco de custo da operação e vale acompanhar junto, todo mês.</p>
+<h3>Outros indicadores úteis</h3>
+<table>
+<thead>
+<tr>
+<th>Indicador</th>
+<th>Conta</th>
+<th>Para que serve</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ticket médio</td>
+<td>Faturamento ÷ número de pedidos ou contas</td>
+<td>Ver se a casa vende mais por cliente ou só mais clientes</td>
+</tr>
+<tr>
+<td>Ticket por pessoa</td>
+<td>Faturamento do salão ÷ pessoas atendidas</td>
+<td>Comparar dias e turnos no salão</td>
+</tr>
+<tr>
+<td>Giro de mesa</td>
+<td>Ocupações no turno ÷ número de mesas</td>
+<td>Medir aproveitamento do salão no pico</td>
+</tr>
+<tr>
+<td>Participação por canal</td>
+<td>Faturamento do canal ÷ faturamento total</td>
+<td>Ver a dependência de cada canal</td>
+</tr>
+<tr>
+<td>Margem de contribuição do item</td>
+<td>Preço praticado − custo da ficha − taxa do canal</td>
+<td>Decidir o que destacar, reprecificar ou tirar</td>
+</tr>
+<tr>
+<td>Ponto de equilíbrio</td>
+<td>Custos fixos ÷ margem de contribuição média em %</td>
+<td>Saber quanto precisa vender para não ter prejuízo</td>
+</tr>
+</tbody>
+</table>
+<h3>Engenharia de cardápio</h3>
+<p>Cada item cai em um de quatro grupos, comparando volume de venda e margem dentro da mesma categoria:</p>
+<table>
+<thead>
+<tr>
+<th>Grupo</th>
+<th>Vende</th>
+<th>Margem</th>
+<th>Ação comum</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Carro-chefe</td>
+<td>Muito</td>
+<td>Alta</td>
+<td>Proteger e destacar</td>
+</tr>
+<tr>
+<td>Vende muito, sobra pouco</td>
+<td>Muito</td>
+<td>Baixa</td>
+<td>Rever ficha, porção, fornecedor ou preço</td>
+</tr>
+<tr>
+<td>Joia escondida</td>
+<td>Pouco</td>
+<td>Alta</td>
+<td>Dar visibilidade: posição, foto, sugestão da equipe</td>
+</tr>
+<tr>
+<td>Só ocupa espaço</td>
+<td>Pouco</td>
+<td>Baixa</td>
+<td>Avaliar retirada</td>
+</tr>
+</tbody>
+</table>
+<p>Antes de tirar um item, veja se ele aparece em muitos pedidos. Item de margem baixa que puxa o pedido pode estar trazendo o cliente.</p>
+<h3>DRE gerencial simples</h3>
+<pre><code>Faturamento
+(-) Taxas de canal, cartão e impostos sobre a venda
+= Receita líquida
+(-) Insumos e mercadoria (CMV)
+= Margem bruta
+(-) Custo de pessoal
+(-) Ocupação e fixos (aluguel, energia, água, gás, sistemas)
+(-) Outras despesas (marketing, manutenção, financeiras)
+= Resultado do mês
+</code></pre>
+<p>Cada linha em reais e em percentual do faturamento. Gorjeta e taxa de serviço não são receita da casa (ver Legislação).</p>
+<h2>Delivery</h2>
+<h3>Os canais</h3>
+<table>
+<thead>
+<tr>
+<th>Canal</th>
+<th>Quem entrega</th>
+<th>Custo principal</th>
+<th>O que a loja controla</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Marketplace com entrega da plataforma</td>
+<td>Entregadores da plataforma</td>
+<td>Comissão maior sobre o pedido, taxa de pagamento online, mensalidade</td>
+<td>Cardápio, preço, tempo de preparo</td>
+</tr>
+<tr>
+<td>Marketplace com entrega própria</td>
+<td>A loja</td>
+<td>Comissão menor, taxa de pagamento online, custo do entregador</td>
+<td>Também a logística</td>
+</tr>
+<tr>
+<td>Delivery próprio (site, app, WhatsApp)</td>
+<td>A loja ou empresa contratada</td>
+<td>Taxa de cartão ou Pix, entregador, marketing para atrair pedido</td>
+<td>Tudo, inclusive o dado do cliente</td>
+</tr>
+<tr>
+<td>Retirada no balcão</td>
+<td>O cliente</td>
+<td>Taxa de cartão ou Pix</td>
+<td>Tudo</td>
+</tr>
+</tbody>
+</table>
+<h3>Taxas de referência</h3>
+<p>Nos planos públicos do principal marketplace de delivery do país, consultados em 2026, a comissão é de 12% no plano em que a loja entrega e 23% no plano em que a plataforma entrega, mais taxa de pagamento online entre 3,2% e 3,5% conforme a fonte, e mensalidade para quem vende acima de R$ 1.800 no mês. Na conta de uma fonte, uma venda de R$ 100 no plano com entrega própria deixa R$ 84,80 antes de insumos, embalagem e entrega.</p>
+<p>Taxas e planos mudam e podem ser negociados. Use sempre o contrato e o extrato de repasse da loja.</p>
+<h3>O que muda na margem</h3>
+<ul>
+<li><strong>Preço por canal.</strong> O mesmo prato pode precisar de preço diferente em cada canal para manter a margem. Use a fórmula de preço no canal da seção anterior.</li>
+<li><strong>Embalagem.</strong> Entra no custo do item de delivery. Some na ficha técnica do canal.</li>
+<li><strong>Promoção e cupom.</strong> Desconto incide antes ou depois da comissão, conforme a regra da plataforma. Calcule o que sobra antes de aderir.</li>
+<li><strong>Cardápio de delivery.</strong> Mais enxuto que o do salão, com itens que viajam bem e preparo rápido no pico.</li>
+<li><strong>Tempo.</strong> Atraso e pedido frio derrubam avaliação e posição no aplicativo. Acompanhe tempo de preparo por item e por horário.</li>
+<li><strong>Dado do cliente.</strong> No delivery próprio a loja pode construir relacionamento e recompra. No marketplace, o acesso ao cliente é limitado pelas regras da plataforma.</li>
+</ul>
+<h3>Perguntas que a análise de delivery deve responder</h3>
+<ol>
+<li>Quanto sobra, em reais, de cada item em cada canal, depois de taxa, embalagem e entrega?</li>
+<li>Qual a participação de cada canal no faturamento e como ela mudou?</li>
+<li>O crescimento de um canal é venda nova ou venda que saiu do salão ou de outro canal?</li>
+<li>Quais itens atrasam o pedido no pico?</li>
+</ol>
+<h2>Marketing e relacionamento</h2>
+<p>Marketing de restaurante bom vende o que a loja precisa vender, no dia em que a loja precisa vender. Post bonito de item que não dá margem não ajuda o caixa.</p>
+<h3>Onde o cliente decide</h3>
+<table>
+<thead>
+<tr>
+<th>Canal</th>
+<th>Papel</th>
+<th>Cuidados</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Perfil da empresa no Google</td>
+<td>Achar a loja, ver horário, fotos, cardápio e avaliações</td>
+<td>Horário sempre certo, inclusive em feriado. Fotos reais e recentes. Responder avaliações</td>
+</tr>
+<tr>
+<td>Instagram e outras redes</td>
+<td>Desejo, novidade, bastidor, prova social</td>
+<td>Constância vale mais que volume. Preço e promoção sempre confirmados</td>
+</tr>
+<tr>
+<td>WhatsApp</td>
+<td>Pedido, reserva, aviso e retorno de cliente</td>
+<td>Só para quem já é cliente ou pediu contato. Oferecer saída para quem não quer receber</td>
+</tr>
+<tr>
+<td>Avaliações nos aplicativos</td>
+<td>Posição no aplicativo e confiança</td>
+<td>Responder rápido, sem discutir, oferecendo caminho para resolver</td>
+</tr>
+</tbody>
+</table>
+<h3>Práticas que funcionam</h3>
+<ul>
+<li><strong>Calendário por necessidade.</strong> Planeje a semana olhando dias fracos e itens de boa margem que vendem pouco.</li>
+<li><strong>Datas fortes.</strong> Para o setor, Dia das Mães é a segunda data de maior movimento do ano, segundo a Abrasel. Planeje cardápio, equipe e comunicação com antecedência.</li>
+<li><strong>Responder avaliação.</strong> Agradecer o elogio citando um detalhe. Na reclamação: reconhecer, não culpar o cliente, dizer o que muda e oferecer contato direto. Nunca expor dado do pedido em resposta pública.</li>
+<li><strong>Recorrência.</strong> Cliente que já comprou volta com mais facilidade que um cliente novo. Programa de fidelidade, mensagem de retorno para quem sumiu e novidade para quem compra sempre.</li>
+<li><strong>Prova social real.</strong> Foto de cliente e depoimento só com autorização. Nunca invente avaliação.</li>
+</ul>
+<h3>Limites da comunicação</h3>
+<ul>
+<li>Preço divulgado tem que ser o preço cobrado. Oferta vincula a loja pelo Código de Defesa do Consumidor.</li>
+<li>Sem alegação de saúde, de dieta ou de ingrediente que a cozinha não possa comprovar.</li>
+<li>Contato com cliente por mensagem segue a LGPD: finalidade clara, dado mínimo e respeito a quem pede para sair.</li>
+</ul>
+<h2>Legislação</h2>
+<p>Regra federal, resumida. Estado, município e convenção coletiva podem acrescentar exigências. Decisão passa pelo profissional responsável.</p>
+<h3>Sanitária: boas práticas</h3>
+<ul>
+<li>A <strong>RDC 216/2004 da Anvisa</strong> é o regulamento técnico de boas práticas para serviços de alimentação. Ela cobre instalações, higiene, controle de pragas, água, manipuladores, recebimento, armazenamento, preparo, exposição e transporte do alimento.</li>
+<li>O estabelecimento precisa de <strong>Manual de Boas Práticas</strong> e de <strong>POPs</strong> (procedimentos operacionais padronizados), além de um responsável pela manipulação capacitado e de capacitação periódica da equipe.</li>
+<li>Estados e municípios complementam a RDC 216 com normas próprias e listas de verificação, como a Portaria CVS 5/2013 em São Paulo e a Portaria SES 799/2023 no Rio Grande do Sul.</li>
+<li>Temperaturas, prazos de validade e diluição de produtos de limpeza seguem a norma e o manual da loja. O Claude não deve completar esses valores de memória: peça o manual ou indique confirmar com o responsável técnico.</li>
+</ul>
+<h3>Consumidor</h3>
+<p>Código de Defesa do Consumidor, Lei 8.078/1990, e orientações de Procons e do Idec:</p>
+<table>
+<thead>
+<tr>
+<th>Situação</th>
+<th>Regra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Consumação mínima</td>
+<td>Proibida. Considerada prática abusiva (art. 39), mesmo com outro nome</td>
+</tr>
+<tr>
+<td>Couvert de mesa (pães, petiscos)</td>
+<td>Só pode ser cobrado se o cliente for consultado antes de servir</td>
+</tr>
+<tr>
+<td>Couvert artístico</td>
+<td>Só com apresentação ao vivo, com valor informado de forma clara e prévia. Telão ou transmissão de jogo não contam</td>
+</tr>
+<tr>
+<td>Taxa de serviço (10%)</td>
+<td>Sempre opcional. A casa deve informar que é facultativa, o percentual e o valor</td>
+</tr>
+<tr>
+<td>Multa por perda de comanda</td>
+<td>Abusiva. O controle do consumo é responsabilidade do estabelecimento</td>
+</tr>
+<tr>
+<td>Preço e oferta</td>
+<td>Preço visível e informação clara. O que foi anunciado vincula a loja</td>
+</tr>
+</tbody>
+</table>
+<h3>Trabalho</h3>
+<p><strong>Gorjeta e taxa de serviço (Lei 13.419/2017, que alterou o art. 457 da CLT)</strong></p>
+<ul>
+<li>Gorjeta, espontânea ou cobrada como taxa de serviço, não é receita do empregador. Pertence aos trabalhadores.</li>
+<li>Critérios de rateio são definidos em convenção ou acordo coletivo. Sem previsão, em assembleia dos trabalhadores.</li>
+<li>A empresa pode reter parte para custear encargos: até 20% no Simples Nacional e até 33% nos demais regimes.</li>
+<li>O salário fixo e o percentual de gorjeta são anotados na carteira e no contracheque. Se a casa suspender a cobrança que existe há mais de um ano, a média dos últimos 12 meses é incorporada ao salário.</li>
+</ul>
+<p><strong>Fim da escala 6x1</strong></p>
+<ul>
+<li>O Congresso promulgou em 16 de outubro de 2026 a emenda constitucional que reduz a jornada máxima de 44 para 40 horas semanais, com dois dias de descanso e sem redução de salário.</li>
+<li>A transição tem duas etapas: 42 horas semanais cerca de 60 dias após a publicação, com previsão para dezembro de 2026, e 40 horas um ano depois. Confirme as datas exatas de vigência com o contador.</li>
+<li>O impacto em escala e custo de pessoal é direto. Em pesquisa de novembro de 2026, 87% dos empresários ouvidos pela Abrasel disseram que vai ser preciso reajustar preços.</li>
+<li>Escala, banco de horas e regimes especiais seguem a convenção coletiva da categoria na cidade.</li>
+</ul>
+<h3>Dados pessoais (LGPD)</h3>
+<p>A Lei Geral de Proteção de Dados (Lei 13.709/2018) vale para dado de cliente e de funcionário.</p>
+<ul>
+<li>Colete só o necessário para uma finalidade clara: entrega, programa de fidelidade, contato autorizado.</li>
+<li>Guarde com segurança e por tempo justificado. Limite quem acessa.</li>
+<li>Atenda pedidos de acesso, correção e exclusão.</li>
+<li>Mensagem de marketing só para quem consentiu ou já é cliente, sempre com opção de sair.</li>
+<li>Dado de saúde de funcionário (atestado) é dado sensível e exige cuidado maior.</li>
+<li>Ao usar IA: anonimizar ou agregar antes de enviar, e não subir listas de clientes com contato em projeto compartilhado.</li>
+</ul>
+<h2>Tributos e reforma tributária</h2>
+<p>A reforma do consumo (Emenda Constitucional 132/2023, regulamentada pela Lei Complementar 214/2025 e alterada pela LC 227/2026) troca cinco tributos por dois. A <strong>CBS</strong>, federal, substitui PIS e Cofins. O <strong>IBS</strong>, de estados e municípios, substitui ICMS e ISS. A transição vai de 2026 a 2033.</p>
+<h3>Cronograma</h3>
+<table>
+<thead>
+<tr>
+<th>Ano</th>
+<th>O que acontece</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2026</td>
+<td>Ano de teste: notas fiscais destacam CBS de 0,9% e IBS de 0,1%, compensados com PIS e Cofins, com dispensa de recolhimento para quem cumpre as obrigações acessórias. As alíquotas de teste não se aplicam a optantes do Simples Nacional</td>
+</tr>
+<tr>
+<td>2027</td>
+<td>CBS passa a ser cobrada e PIS e Cofins são extintos. IBS segue em teste, com 0,1%</td>
+</tr>
+<tr>
+<td>2028</td>
+<td>IBS ainda em teste. ICMS e ISS continuam integrais</td>
+</tr>
+<tr>
+<td>2029 a 2032</td>
+<td>Substituição gradual de ICMS e ISS pelo IBS, ano a ano</td>
+</tr>
+<tr>
+<td>2033</td>
+<td>ICMS e ISS deixam de existir. Modelo novo completo</td>
+</tr>
+</tbody>
+</table>
+<h3>Regime específico de bares e restaurantes</h3>
+<ul>
+<li>Os artigos 273 a 276 da LC 214/2025 criam um regime específico para o fornecimento de alimentação por bares, restaurantes e lanchonetes, com redução de 40% nas alíquotas de IBS e CBS.</li>
+<li>O regime vale também para bebidas não alcoólicas preparadas no próprio estabelecimento.</li>
+<li>Bebidas alcoólicas ficam fora do regime específico, inclusive drinques preparados no local.</li>
+<li>Quem compra do restaurante no regime específico não pode aproveitar crédito, o que pesa em vendas para empresas.</li>
+<li>Especialistas citam deduções na base de cálculo, como gorjetas e valores cobrados por intermediadores.</li>
+<li>Na prática, a loja precisa separar nas notas fiscais o que está no regime específico e o que não está. Cadastro de produto e parametrização fiscal do sistema viram assunto de gestão.</li>
+</ul>
+<h3>Simples Nacional</h3>
+<ul>
+<li>O Simples continua. A partir de 2027, a empresa do Simples escolhe como recolher IBS e CBS: dentro da guia única (DAS) ou pelo regime regular, por fora, mantendo os demais tributos no Simples. Esse modelo é chamado de híbrido.</li>
+<li>Dentro do DAS, a empresa paga alíquota reduzida e transfere crédito menor para quem compra dela. Por fora, paga a alíquota cheia e transfere crédito integral. Para quem vende direto ao consumidor final, como a maioria dos restaurantes, o material do Sebrae aponta o recolhimento dentro do Simples como o mais vantajoso.</li>
+<li>A opção é feita no Portal do Simples Nacional. Quem escolher em março de 2027 passa ao regime regular no segundo semestre de 2027.</li>
+</ul>
+<h3>O que o Claude deve fazer com isso</h3>
+<ul>
+<li>Explicar o cronograma e os conceitos, e ajudar a organizar o cadastro de produtos separando comida, bebida não alcoólica preparada e bebida alcoólica.</li>
+<li>Não calcular imposto devido nem recomendar regime. Montar as perguntas para o contador: regime atual, impacto do regime específico, peso das bebidas alcoólicas no faturamento, vendas para empresas, opção no Simples.</li>
+<li>Lembrar que regulamentos e prazos ainda estão sendo publicados e que a data desta base é dezembro de 2026.</li>
+</ul>
+<h2>Glossário</h2>
+<table>
+<thead>
+<tr>
+<th>Termo</th>
+<th>O que é</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CMV</td>
+<td>Custo da mercadoria vendida: insumos do que foi vendido no período</td>
+</tr>
+<tr>
+<td>CMV teórico</td>
+<td>O custo que a ficha técnica diz que deveria ter sido gasto</td>
+</tr>
+<tr>
+<td>Ficha técnica</td>
+<td>Receita padronizada com quantidades, perdas e custo por porção</td>
+</tr>
+<tr>
+<td>Fator de rendimento</td>
+<td>Quanto sobra do ingrediente depois de limpar e preparar</td>
+</tr>
+<tr>
+<td>Margem de contribuição</td>
+<td>Preço praticado menos custo do item e taxa do canal</td>
+</tr>
+<tr>
+<td>Ticket médio</td>
+<td>Faturamento dividido pelo número de pedidos ou contas</td>
+</tr>
+<tr>
+<td>Ponto de equilíbrio</td>
+<td>Faturamento mínimo para cobrir custos fixos</td>
+</tr>
+<tr>
+<td>Marketplace</td>
+<td>Aplicativo que reúne várias lojas e cobra comissão por pedido</td>
+</tr>
+<tr>
+<td>Taxa de serviço</td>
+<td>Os 10% opcionais na conta. É gorjeta e pertence à equipe</td>
+</tr>
+<tr>
+<td>Couvert</td>
+<td>De mesa: petiscos servidos antes do prato. Artístico: cobrança por apresentação ao vivo</td>
+</tr>
+<tr>
+<td>POP</td>
+<td>Procedimento operacional padronizado: o passo a passo escrito de uma tarefa</td>
+</tr>
+<tr>
+<td>Manual de Boas Práticas</td>
+<td>Documento exigido pela RDC 216 que descreve como a loja garante a higiene do alimento</td>
+</tr>
+<tr>
+<td>CBS e IBS</td>
+<td>Os tributos que substituem PIS, Cofins, ICMS e ISS na reforma tributária</td>
+</tr>
+<tr>
+<td>Regime específico</td>
+<td>Tratamento próprio de bares e restaurantes na reforma, com alíquota reduzida</td>
+</tr>
+<tr>
+<td>Simples híbrido</td>
+<td>Empresa do Simples que recolhe IBS e CBS por fora da guia única</td>
+</tr>
+<tr>
+<td>LGPD</td>
+<td>Lei Geral de Proteção de Dados, Lei 13.709/2018</td>
+</tr>
+</tbody>
+</table>
+<h2>Fontes consultadas</h2>
+<p>Consultadas em dezembro de 2026.</p>
+<ul>
+<li><a href="https://centraldovarejo.com.br/?p=45839">Abrasel: CMV de referência e faturamento do setor em 2025 (Central do Varejo)</a></li>
+<li><a href="https://www.mercadoeeventos.com.br/?p=736323">Abrasel: lucro, equilíbrio e prejuízo em outubro e reajuste com o fim da 6x1 (Mercado &amp; Eventos)</a></li>
+<li><a href="https://www.infomoney.com.br/?p=3314568">Abrasel: Dia das Mães como segunda maior data do setor (InfoMoney)</a></li>
+<li><a href="https://bibliotecas.sebrae.com.br/chronus/ARQUIVOS_CHRONUS/bds/bds.nsf/f1d67175ca95c4ee65cbb669c2e99723/$File/SP_guiadeinvestimentorestaurante_17.pdf.pdf">Sebrae SP: guia de investimento para restaurante, faixas de CMV e custo de mão de obra</a></li>
+<li><a href="https://plusdin.com.br/vender-no-ifood/">Planos públicos de marketplace de delivery (Plusdin)</a></li>
+<li><a href="https://diariodopara.com.br/seu-bolso/veja-como-cadastrar-uma-loja-escolher-plano-e-calcular-taxas-no-ifood/">Exemplo de repasse por venda de R$ 100 (Diário do Pará)</a></li>
+<li><a href="https://www.legisweb.com.br/legislacao/?id=100899">RDC 216/2004 da Anvisa (Legisweb)</a></li>
+<li><a href="https://cvs.saude.sp.gov.br/zip/cartilha_anvisa_gicra_final.pdf">Cartilha da Anvisa sobre boas práticas (CVS SP)</a></li>
+<li><a href="https://estado.rs.gov.br/upload/arquivos/portaria-ses-799-2023.pdf">Portaria SES 799/2023 do Rio Grande do Sul</a></li>
+<li><a href="https://idec.org.br/node/21884">Idec: consumação mínima, couvert e taxa de serviço</a></li>
+<li><a href="https://www.mpmg.mp.br/portal/menu/comunicacao/noticias/vai-torcer-para-o-brasil-vencer-a-noruega-confira-as-dicas-do-procon-mpmg-para-consumidores-em-bares-e-restaurantes.shtml">Procon MPMG: couvert artístico, telão e taxa de serviço</a></li>
+<li><a href="https://planalto.gov.br/ccivil_03/_Ato2015-2018/2017/Lei/L13419.htm">Lei 13.419/2017, gorjetas (Planalto)</a></li>
+<li><a href="https://www.tnh1.com.br/noticia/nid/lei-da-gorjeta-determina-que-valores-sejam-destinados-aos-trabalhadores/">Retenção de 20% e 33% da gorjeta (TNH1)</a></li>
+<li><a href="https://www.oliberal.com/economia/congresso-nacional-promulga-fim-da-escala-de-trabalho-6x1-1.1183203">Promulgação do fim da escala 6x1 (O Liberal)</a></li>
+<li><a href="https://www.mercadoeeventos.com.br/?p=729609">Etapas de 42 e 40 horas (Mercado &amp; Eventos)</a></li>
+<li><a href="https://solides.com.br/blog/cronograma-da-reforma-tributaria/">Cronograma da reforma tributária (Solides)</a></li>
+<li><a href="https://www.contabeis.com.br/noticias/80809/regras">Ano de teste e Simples Nacional (Contábeis)</a></li>
+<li><a href="https://netcpa.com.br/colunas/reforma-tributaria-o-cardapio-encolheu-para-bares-e-restaurantes/28110">Regime específico: redução de 40% e bebidas alcoólicas (NetCPA)</a></li>
+<li><a href="https://blog.econeteditora.com.br/?p=26865">Regime específico para bebidas não alcoólicas preparadas (Econet)</a></li>
+<li><a href="https://www.opovo.com.br/noticias/economia/2026/03/16/amp/reforma-tributaria-nao-e-so-questao-financeira-mas-tecnologica-diz-especialista.html">Deduções da base no regime específico (O Povo)</a></li>
+<li><a href="https://agenciagov.ebc.com.br/noticias/202609/empresas-do-simples-nacional-ja-podem-optar-pelo-recolhimento-de-ibs-e-cbs-fora-do-regime-unificado">Simples Nacional e opção pelo regime regular (Agência Gov)</a></li>
+<li><a href="https://sebrae.com.br/Sebrae/Portal%20Sebrae/Reforma%20tributaria/CTDs/Reforma_Tribut%C3%A1ria_Pequenos_Neg%C3%B3cios_-_ebook.pdf">Sebrae: reforma tributária para pequenos negócios</a></li>
+</ul>
+</main><script>document.querySelectorAll("pre").forEach(p=>{const b=document.createElement("button");b.className="cp";b.textContent="Copiar";b.onclick=()=>{navigator.clipboard.writeText(p.querySelector("code")?p.querySelector("code").innerText:p.innerText).then(()=>{b.textContent="Copiado";setTimeout(()=>b.textContent="Copiar",1500)})};p.appendChild(b)})</script></body></html>

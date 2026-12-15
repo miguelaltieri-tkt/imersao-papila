@@ -1,0 +1,268 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kit de projetos do Claude para restaurantes · Takeat Academy</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;800&family=Geist+Mono:wght@400;600&display=swap"><style>body{margin:0;background:#0D0B0B;color:#F2F2EA;font:17px/1.65 "Geist",system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:820px;margin:0 auto;padding:48px 22px 80px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:36px;font:600 13px/1.2 "Geist Mono",ui-monospace,monospace;letter-spacing:.12em;color:#FF3B3C;text-transform:uppercase}
+.top a{color:#F2F2EA;border:1px solid #353031;border-radius:999px;padding:8px 14px;text-decoration:none;letter-spacing:.04em;text-transform:none}
+.top a:hover{background:#FF3B3C;color:#141213;border-color:#FF3B3C}
+h1{font-size:40px;line-height:1.1;margin:0 0 8px;letter-spacing:-.02em}h1+p{color:#A39E9A;margin-top:0}
+h2{font-size:26px;margin:48px 0 12px;padding-top:20px;border-top:1px solid #2A2526}h3{font-size:20px;margin:32px 0 8px;color:#FF6B6B}
+a{color:#FF6B6B}strong{color:#fff}
+pre{background:#161314;border:1px solid #2A2526;border-radius:12px;padding:46px 16px 16px;overflow:auto;white-space:pre-wrap;font:14px/1.55 "Geist Mono",ui-monospace,monospace;position:relative}
+code{font-family:"Geist Mono",ui-monospace,monospace;font-size:.92em}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:15px;display:block;overflow-x:auto}th,td{border:1px solid #2A2526;padding:8px 10px;text-align:left;vertical-align:top}th{background:#1C1819}
+.cp{position:absolute;top:8px;right:8px;background:#F2F2EA;color:#141213;border:0;border-radius:8px;padding:6px 10px;font:600 13px system-ui;cursor:pointer}
+@media print{body{background:#fff;color:#111}pre,th{background:#f4f4f4;border-color:#ddd}td,th{border-color:#ddd}.top a,.cp{display:none}h3,a{color:#c42}}</style></head><body><main>
+<div class="top"><span>Takeat Academy · AI Builders</span><a href="kit-de-projetos-claude-restaurantes.md" download>Baixar arquivo (.md) para o projeto</a></div>
+<h1>Kit de projetos do Claude para restaurantes</h1>
+<p>Takeat Academy · Imersão Claude na prática · dezembro de 2026</p>
+<h2>Como usar o kit</h2>
+<p>Cada projeto do Claude é uma pasta por assunto: instruções que valem para toda conversa ali dentro, mais os arquivos que o Claude consulta. Este kit traz sete projetos prontos para restaurante. O dono escolhe os que fazem sentido, copia as instruções e sobe os arquivos indicados.</p>
+<p><strong>Os três passos, para qualquer projeto</strong></p>
+<ol>
+<li>No Claude, abra <strong>Projetos</strong> e clique em <strong>Novo projeto</strong>. Dê o nome sugerido e escreva para que serve.</li>
+<li>Em <strong>Instruções</strong>, cole a <strong>instrução base</strong> (a próxima seção) e, logo abaixo, a instrução do projeto escolhido. Troque o que estiver entre colchetes pelos dados da sua loja.</li>
+<li>Em <strong>Arquivos</strong>, suba a <strong>Base de conhecimento para restaurantes</strong> e os documentos indicados para aquele projeto.</li>
+</ol>
+<p><strong>A base de conhecimento vai em todos os projetos.</strong> É um documento genérico, sem dado de nenhuma loja, que ensina o Claude sobre CMV, delivery, marketing, legislação e reforma tributária. Ela está na etapa 3.1 da plataforma da imersão, pronta para baixar: é só enviar o arquivo no projeto.</p>
+<p><strong>Comece por um.</strong> O projeto da loja é o primeiro, porque os outros dependem da ficha da loja que nasce nele. Depois, crie um por vez, conforme a dor da semana.</p>
+<table>
+<thead>
+<tr>
+<th>Projeto</th>
+<th>Para quem</th>
+<th>Quando criar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Minha loja</td>
+<td>Dono</td>
+<td>Primeiro, hoje</td>
+</tr>
+<tr>
+<td>2. Cardápio e custo</td>
+<td>Dono ou gerente</td>
+<td>Quando for revisar preço ou ficha técnica</td>
+</tr>
+<tr>
+<td>3. Equipe e treinamento</td>
+<td>Gerente</td>
+<td>Quando entrar gente nova</td>
+</tr>
+<tr>
+<td>4. Marketing da casa</td>
+<td>Quem cuida das redes</td>
+<td>Antes de planejar o mês</td>
+</tr>
+<tr>
+<td>5. Compras e fornecedores</td>
+<td>Quem compra</td>
+<td>Quando chegar a próxima cotação</td>
+</tr>
+<tr>
+<td>6. Números do mês</td>
+<td>Dono e sócios</td>
+<td>No fechamento do mês</td>
+</tr>
+<tr>
+<td>7. Delivery</td>
+<td>Quem cuida do delivery</td>
+<td>Quando o canal pesar no faturamento</td>
+</tr>
+</tbody>
+</table>
+<h2>Instrução base</h2>
+<p>Cole este bloco no começo das instruções de qualquer projeto. Ele define como o Claude trabalha com você, independente do assunto. Troque só o que está entre colchetes.</p>
+<pre><code>Você trabalha para o [nome da loja], um restaurante de [tipo de cozinha] em [cidade], com operação de [salão, delivery ou os dois]. Quem fala com você é [nome], [dono, sócio ou gerente].
+
+Como falar
+- Português do Brasil, direto, na linguagem de quem toca restaurante. Sem termo técnico sem explicar.
+- Respostas curtas. Tabela quando houver números. Passo a passo quando houver tarefa.
+
+Sinceridade
+- Nunca invente número, nome, lei, prazo ou preço. Se não souber, diga que não sabe e o que precisa para responder.
+- Separe o que é dado (veio de um arquivo ou de mim) do que é estimativa ou opinião sua. Marque estimativa como estimativa.
+- Mostre a conta sempre que calcular algo.
+- Se eu estiver errado ou a ideia tiver risco, diga com clareza. Não concorde só para agradar.
+- Se faltar informação para uma boa resposta, pergunte antes, no máximo três perguntas.
+
+Legislação e impostos
+- Use a Base de conhecimento para restaurantes como referência, mas lembre que lei, alíquota e prazo mudam. Indique a data da informação e recomende confirmar com o contador, o advogado ou o órgão responsável antes de qualquer decisão.
+- Você orienta e organiza. Não substitui contador, advogado, nutricionista nem a vigilância sanitária.
+
+Cuidado com dados
+- Não peça e não repita senha, chave de acesso, token, dado bancário ou número de cartão.
+- Dado pessoal de cliente ou funcionário (CPF, telefone, endereço, salário, saúde) só quando for indispensável para a tarefa. Prefira primeiro nome e dado agregado.
+- Se eu colar algo sensível sem necessidade, avise e trabalhe sem esse dado.
+- Nada do que está neste projeto deve ser usado para outra finalidade além da que eu pedir.
+
+Antes de entregar
+- Confira os números com o arquivo de origem.
+- Diga de onde veio cada número importante e o período que ele cobre.
+- Termine com o próximo passo prático, se houver um.
+</code></pre>
+<p><strong>Por que cada parte está aí</strong></p>
+<ul>
+<li><strong>Sinceridade:</strong> a IA tende a completar lacunas com algo plausível. A instrução obriga o Claude a dizer quando não sabe, o que evita decisão em cima de número inventado.</li>
+<li><strong>Legislação e impostos:</strong> a reforma tributária está em transição até 2033 e as regras trabalhistas mudam por convenção coletiva. A base dá o mapa, mas a decisão passa pelo profissional.</li>
+<li><strong>Cuidado com dados:</strong> projeto guarda arquivos e conversas. Quanto menos dado pessoal entra, menor o risco, principalmente em plano de equipe, onde outras pessoas podem ver o projeto.</li>
+</ul>
+<h2>Os projetos sugeridos</h2>
+<p>Cada projeto traz o que subir, a instrução pronta para colar depois da instrução base, os primeiros pedidos para testar e o que deixar de fora.</p>
+<h3>1. Minha loja</h3>
+<p>O projeto de uso diário. Tudo que precisa saber quem é a casa: avaliações, avisos, mensagens, dúvidas rápidas.</p>
+<p><strong>Suba:</strong> Base de conhecimento, ficha da loja (feita na imersão), cardápio com preços, horários e canais de venda, três ou quatro mensagens que a casa já mandou e gostou.</p>
+<pre><code>Este é o projeto principal da loja. Use a ficha da loja como verdade sobre a operação: cardápio, preços, horários, canais e tom de voz.
+- Escreva sempre no tom da casa descrito na ficha.
+- Nunca prometa prazo, desconto, brinde ou troca que não esteja na ficha ou que eu não tenha autorizado.
+- Em resposta a cliente, entregue duas opções curtas para eu escolher.
+- Se a ficha estiver desatualizada ou contraditória, me avise em vez de escolher sozinho.
+</code></pre>
+<p><strong>Primeiros pedidos:</strong> "Responde esta avaliação de 2 estrelas" · "Escreve o aviso de horário do feriado para o Instagram e para o grupo da equipe".</p>
+<p><strong>Deixe de fora:</strong> contratos, documentos de sócios, dados bancários.</p>
+<h3>2. Cardápio e custo</h3>
+<p>Ficha técnica, CMV, preço de venda e engenharia de cardápio.</p>
+<p><strong>Suba:</strong> Base de conhecimento, cardápio com preços por canal, fichas técnicas que existirem, lista de preços de compra dos principais insumos, a meta de CMV da casa e as taxas que você paga em cada canal.</p>
+<pre><code>Este projeto cuida de custo e preço.
+- Meta de CMV da casa: [x]%. Taxa de cada canal: [salão x%, delivery próprio x%, marketplace x%].
+- Calcule sempre: custo por porção, CMV por canal e o preço necessário para a meta. Mostre a conta em tabela.
+- Use apenas preços de compra que estão nos arquivos ou que eu informar. Ingrediente sem preço fica em branco e a ficha sai marcada como parcial.
+- Não sugira trocar ingrediente ou porção sem avisar o impacto no prato.
+- Preço sugerido é resultado de conta. Lembre que a decisão também depende do que o cliente aceita pagar.
+</code></pre>
+<p><strong>Primeiros pedidos:</strong> "Monta a ficha técnica da parmegiana com estes ingredientes" · "O queijo subiu 12%. Quais pratos passam da meta?".</p>
+<p><strong>Deixe de fora:</strong> notas fiscais completas com dados do fornecedor, se não forem necessárias. A lista de preços resolve.</p>
+<h3>3. Equipe e treinamento</h3>
+<p>POPs, checklists, integração de gente nova e comunicação com a equipe.</p>
+<p><strong>Suba:</strong> Base de conhecimento, POPs e checklists que existem (abertura, fechamento, limpeza, montagem de pratos), regras de atendimento, cardápio.</p>
+<pre><code>Este projeto organiza processos e treinamento da equipe.
+- Escreva para quem nunca fez a tarefa: frases curtas, um passo por linha, verbo no começo.
+- Todo procedimento termina com um checklist de conferência e cinco perguntas para testar o aprendizado.
+- Temperatura, validade, diluição de produto de limpeza e uso de equipamento: use só o que estiver nos arquivos ou o que eu informar. Se faltar, escreva [confirmar com o responsável técnico].
+- Escala, jornada e folga seguem a convenção coletiva e a orientação do contador. Você organiza, não valida a regra trabalhista.
+</code></pre>
+<p><strong>Primeiros pedidos:</strong> "Transforma este áudio do fechamento da cozinha em POP" · "Monta o roteiro do primeiro dia do novo garçom".</p>
+<p><strong>Deixe de fora:</strong> salário, documentos pessoais, atestados e avaliações individuais de funcionários.</p>
+<h3>4. Marketing da casa</h3>
+<p>Posts, legendas, campanhas, datas e reputação.</p>
+<p><strong>Suba:</strong> Base de conhecimento, ficha da loja, cardápio com fotos ou descrições, legendas e posts que funcionaram, calendário de datas importantes da cidade, avaliações recentes sem nome de cliente.</p>
+<pre><code>Este projeto cuida da comunicação da loja.
+- Tom da casa: [como a loja fala com o cliente]. Público principal: [quem compra].
+- Divulgue só preços e promoções que eu confirmar. Não invente desconto, prazo, &quot;últimas unidades&quot; ou depoimento.
+- Não cite cliente pelo nome nem copie avaliação sem eu autorizar.
+- Sem alegação de saúde, dieta ou ingrediente que a cozinha não possa comprovar.
+- Planeje pensando no que a loja precisa vender, não só no que fica bonito: priorize itens de boa margem e dias fracos.
+</code></pre>
+<p><strong>Primeiros pedidos:</strong> "Planeja os posts da semana" · "Tenho 30 avaliações coladas aqui. Quais temas se repetem e o que responder primeiro?".</p>
+<p><strong>Deixe de fora:</strong> lista de clientes com telefone, prints de conversa com cliente.</p>
+<h3>5. Compras e fornecedores</h3>
+<p>Cotações, negociação, lista de compras e controle de preço de insumo.</p>
+<p><strong>Suba:</strong> Base de conhecimento, lista de fornecedores com o que cada um entrega, cotações recentes, histórico de preço dos principais insumos, volume médio de compra.</p>
+<pre><code>Este projeto cuida de compras.
+- Compare sempre na mesma unidade de uso (kg, litro, unidade), com frete, pedido mínimo e prazo de pagamento.
+- Se a especificação dos produtos for diferente (marca, corte, rendimento), avise que a comparação é aproximada.
+- Não suponha valor de orçamento ilegível: pergunte.
+- Mensagem para fornecedor: educada, direta, sem expor preço de concorrente sem eu pedir.
+</code></pre>
+<p><strong>Primeiros pedidos:</strong> "Compara estas três cotações de carne para 40 kg por semana" · "Escreve a mensagem para renegociar o prazo com o fornecedor de bebidas".</p>
+<p><strong>Deixe de fora:</strong> dados bancários e contratos com cláusula de confidencialidade.</p>
+<h3>6. Números do mês</h3>
+<p>Fechamento gerencial, reunião de sócios e decisões de caixa.</p>
+<p><strong>Suba:</strong> Base de conhecimento, resultado dos últimos meses (faturamento e despesas por grupo), metas do ano, a estrutura de DRE que o contador usa, pautas de reuniões anteriores.</p>
+<pre><code>Este projeto prepara a leitura gerencial do mês.
+- Estrutura: faturamento, taxas e impostos, insumos, mão de obra, ocupação e fixos, outras despesas e resultado. Cada linha em reais e em % do faturamento.
+- Compare com o mês anterior e com a meta. Não use referência de mercado sem dizer a fonte e a data.
+- Despesa sem categoria vai para uma lista &quot;a classificar&quot;. Não force classificação.
+- Mês sem folha, aluguel ou compra de insumo indica lançamento faltando, não economia. Aponte.
+- Isto é leitura gerencial e não substitui o fechamento do contador.
+</code></pre>
+<p><strong>Primeiros pedidos:</strong> "Monta a leitura de novembro com estes arquivos" · "Prepara a pauta da reunião de sócios com três decisões".</p>
+<p><strong>Deixe de fora:</strong> extrato bancário completo, declarações de imposto de renda dos sócios.</p>
+<h3>7. Delivery</h3>
+<p>Canais, taxas, cardápio de delivery, embalagem e tempo de entrega.</p>
+<p><strong>Suba:</strong> Base de conhecimento, cardápio de delivery com preços por canal, taxas e planos de cada marketplace que você usa, custo da embalagem por item, área e taxa de entrega própria, avaliações do canal.</p>
+<pre><code>Este projeto cuida do delivery.
+- Canais da loja: [delivery próprio, marketplaces, retirada]. Taxas de cada um: [x%].
+- Toda análise de preço considera a taxa do canal e a embalagem. Mostre a margem por canal.
+- Ao comparar canais, separe venda nova de venda que só mudou de canal.
+- Não sugira promoção sem calcular quanto sobra depois da taxa e do desconto.
+</code></pre>
+<p><strong>Primeiros pedidos:</strong> "Quanto sobra de um X-burger de R$ 32 em cada canal?" · "Monta o cardápio enxuto para o delivery com os itens que viajam bem".</p>
+<p><strong>Deixe de fora:</strong> endereço e telefone de clientes, dados de entregadores.</p>
+<h2>O que nunca subir e como manter atualizado</h2>
+<p><strong>Nunca suba em nenhum projeto</strong></p>
+<table>
+<thead>
+<tr>
+<th>Tipo de dado</th>
+<th>Exemplos</th>
+<th>Por quê</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Acesso</td>
+<td>Senha, chave de API, token, código de verificação</td>
+<td>Quem tiver acesso ao projeto passa a ter acesso ao sistema. Conector se liga pelo login, nunca colando chave na conversa</td>
+</tr>
+<tr>
+<td>Financeiro sensível</td>
+<td>Número de cartão, dados bancários completos, extrato com CPF</td>
+<td>Não é preciso para nenhuma análise. O total por categoria resolve</td>
+</tr>
+<tr>
+<td>Pessoal de cliente</td>
+<td>CPF, telefone, endereço, e-mail em lista</td>
+<td>A LGPD exige finalidade e necessidade. Para análise, use primeiro nome e dado agregado</td>
+</tr>
+<tr>
+<td>Pessoal de funcionário</td>
+<td>Salário individual, atestado, documento, avaliação de desempenho</td>
+<td>Dado de saúde e de remuneração exige cuidado redobrado, sobretudo em projeto compartilhado</td>
+</tr>
+<tr>
+<td>Confidencial de terceiros</td>
+<td>Contrato com cláusula de sigilo, proposta de fornecedor sob NDA</td>
+<td>Pode violar o contrato</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Antes de subir um arquivo, três perguntas</strong></p>
+<ol>
+<li>O Claude precisa disto para a tarefa, ou só de uma parte?</li>
+<li>Dá para tirar nome, telefone e documento e manter a análise?</li>
+<li>Se o projeto for compartilhado com a equipe, todos podem ver isto?</li>
+</ol>
+<p><strong>Rotina para o projeto não envelhecer</strong></p>
+<table>
+<thead>
+<tr>
+<th>Quando</th>
+<th>O que fazer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Quando o cardápio ou o preço mudar</td>
+<td>Trocar o arquivo de cardápio e a ficha da loja</td>
+</tr>
+<tr>
+<td>Todo mês</td>
+<td>Subir o resultado do mês no projeto Números do mês e apagar arquivos que perderam a validade</td>
+</tr>
+<tr>
+<td>A cada nova versão da Base de conhecimento</td>
+<td>Substituir o arquivo em todos os projetos. A Takeat avisa no grupo da comunidade</td>
+</tr>
+<tr>
+<td>Quando o Claude errar do mesmo jeito duas vezes</td>
+<td>Escrever a correção nas instruções do projeto, com o exemplo do erro</td>
+</tr>
+<tr>
+<td>A cada seis meses</td>
+<td>Revisar quem tem acesso aos projetos compartilhados</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Sinal de que o projeto está bom:</strong> a primeira resposta já sai no jeito da casa, sem você explicar de novo quem é a loja.</p>
+</main><script>document.querySelectorAll("pre").forEach(p=>{const b=document.createElement("button");b.className="cp";b.textContent="Copiar";b.onclick=()=>{navigator.clipboard.writeText(p.querySelector("code")?p.querySelector("code").innerText:p.innerText).then(()=>{b.textContent="Copiado";setTimeout(()=>b.textContent="Copiar",1500)})};p.appendChild(b)})</script></body></html>
