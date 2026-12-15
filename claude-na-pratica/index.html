@@ -351,6 +351,8 @@ const J = [
   { id: "b0", num: "00", title: "Antes de começar", when: "antes das 15h", steps: [
     { id: "perfil", num: "0.1", title: "Entre com o seu nome", sub: "Seu perfil na turma · 3 min", content: [
       { t: "perfil" },
+      { t: "preparo" },
+      { t: "dadosProprios" },
       { t: "callout", v: "info", title: "Como usar esta plataforma", body: "Esta plataforma é o guia da mão na massa, que começa às 15h, depois da aula teórica e do convidado. Siga as etapas na ordem. Em cada uma tem um pedido pronto: você preenche no máximo 3 campos, copia e cola no Claude. Tudo o que você escreve aqui fica salvo sozinho." }
     ]},
     { id: "glossario", num: "0.2", title: "Glossário sem palavra difícil", sub: "Os nomes que você vai ouvir hoje · 4 min", content: [
@@ -441,12 +443,13 @@ const J = [
       { t: "steps", items: [
         "No Claude, abra <b>Projetos</b> e crie um novo com o nome da sua loja.",
         "Nas <b>instruções do projeto</b>, cole a sua Ficha da loja. Logo abaixo, cole a <b>instrução base</b>: ela manda o Claude ser sincero, nunca inventar número e cuidar dos dados.",
-        "Em <b>arquivos do projeto</b>, suba a <b>Base de conhecimento para restaurantes</b>, o cardápio e, se usou, o relatório de vendas.",
+        "Em <b>arquivos do projeto</b>, suba a <b>Base de conhecimento para restaurantes</b> e o cardápio. Veja abaixo o que muda no seu caso.",
         "Abra uma conversa <b>dentro do projeto</b> e faça o teste abaixo."
       ]},
       { t: "copyFicha" },
       { t: "prompt", label: "Instrução base · cole abaixo da ficha", code: "instrucaoBase" },
       { t: "materiais" },
+      { t: "fonteProjeto" },
       { t: "prompt", label: "Pedido 3 · teste do projeto", code: "projetoTeste" },
       { t: "callout", v: "info", title: "O que esperar", body: "O Claude responde as três coisas sem você explicar de novo e diz que tirou das instruções do projeto. Se ele perguntar, a ficha ainda não está nas instruções." },
       { t: "callout", title: "Para depois da imersão", body: "O kit traz mais seis projetos prontos: Cardápio e custo, Equipe e treinamento, Marketing, Compras, Números do mês e Delivery. Cada um com o que subir, a instrução para colar e os primeiros pedidos. Crie um por vez, conforme a dor da semana." }
@@ -460,6 +463,7 @@ const J = [
         { key: "sk_assina", label: "Como a casa assina", ph: "Ex.: Equipe Cantina da Lu" }
       ]},
       { t: "prompt", label: "Pedido 4 · crie a skill", code: "skill" },
+      { t: "fonteSkill" },
       { t: "steps", items: [
         "Cole o pedido em uma conversa <b>dentro do projeto da loja</b>.",
         "Responda às perguntas do Claude e deixe ele criar a skill.",
@@ -723,13 +727,22 @@ const R = {
   links: () => {
     return `<div style="display:grid;gap:10px">${linkHTML(LINKS.grupo, "Grupo exclusivo da turma", "Avisos, links e suporte no WhatsApp")}${linkHTML("https://claude.ai", "Claude", "Crie a conta e entre pelo notebook")}${linkHTML(LINKS.formulario, "Formulário sobre a sua loja", "5 minutos, ajuda a equipe a te atender melhor")}${!isCliente() && safeUrl(LINKS.planilhaExemplo) ? linkHTML(LINKS.planilhaExemplo, "Planilha de exemplo (plano B)", "Só para quem não conseguiu baixar os próprios dados") : ""}${linkHTML(LINKS.salaPrevia, "Sala da prévia · 9h", "Para quem nunca usou o Claude")}${linkHTML(LINKS.sala, "Sala ao vivo · 14h", "A sala abre às 13h30")}</div>`;
   },
+  preparo: () => !fv("cliente") ? "" : isCliente()
+    ? `<div class="card"><div class="tag">Cliente Takeat · deixe pronto antes das 15h</div><ol class="steps"><li>Confira que você entra no <b>sistema Takeat com o seu login e senha</b>. É com ele que o Claude vai se conectar à sua loja.</li><li>Se você tem mais de uma loja, saiba qual vai usar hoje.</li><li>Separe o <b>cardápio</b> e o <b>logo</b> da loja em arquivo.</li></ol><p class="muted">Você não precisa baixar relatório: os números chegam pelo conector.</p></div>`
+    : "",
+  fonteProjeto: () => !fv("cliente") ? "" : isCliente()
+    ? `<div class="callout info"><b class="t">Cliente Takeat: não precisa subir relatório</b><p>Os números chegam pelo conector em qualquer conversa do projeto. No projeto vai só o que o sistema não sabe: a ficha, a base de conhecimento e o cardápio.</p></div>`
+    : `<div class="callout info"><b class="t">Sem Takeat: suba também o relatório de vendas</b><p>Use o mesmo arquivo da etapa 2.2, sem colunas de dado pessoal de cliente. Toda semana, troque pelo relatório novo para o projeto não ficar com número velho.</p></div>`,
+  fonteSkill: () => !fv("cliente") ? "" : isCliente()
+    ? `<div class="callout info"><b class="t">Cliente Takeat: teste com as suas avaliações</b><p>Depois de criar a skill, peça: "Busque na Takeat as avaliações dos últimos 7 dias com nota até 3 e responda cada uma usando a skill." Se o Claude pedir permissão para ler avaliações, libere no link que ele mostrar.</p></div>`
+    : `<div class="callout info"><b class="t">Sem Takeat: cole as avaliações</b><p>Copie duas ou três avaliações reais do app de delivery, do Google ou do Instagram e cole na conversa. Tire o nome do cliente antes.</p></div>`,
   dadosProprios: () => fv("cliente") === "nao" ? `<div class="card"><div class="tag">Não usa o sistema Takeat · traga os seus dados</div><p>Você vai trabalhar com os números do seu próprio negócio. Baixe antes da imersão:</p><ol class="steps"><li><b>O relatório de vendas</b> das últimas 4 semanas, dia a dia: faturamento e número de pedidos.</li><li>Se o seu sistema tiver, baixe também as <b>vendas por produto</b> e <b>por canal</b> (salão, delivery, retirada).</li><li>Formato <b>Excel ou CSV</b>. PDF também serve, mas dá mais trabalho para o Claude ler.</li><li>Onde achar: no seu sistema de gestão ou PDV, no portal do app de delivery ou no relatório da maquininha.</li></ol><p class="muted">Antes de salvar, apague colunas com dado pessoal de cliente: nome, telefone, CPF e endereço.</p></div>` : "",
   fonte: () => {
     if (!fv("cliente")) return `<div class="callout warning"><b class="t">Falta uma resposta no seu perfil</b><p>Diga se você usa o sistema Takeat para ver o caminho certo. <a href="#perfil">Responder agora</a>.</p></div>`;
     return isCliente()
       ? `<div class="card"><div class="tag">Cliente Takeat · conector</div><ol class="steps"><li>No Claude, abra as configurações e entre em <b>Conectores</b>.</li><li>Procure o conector da <b>Takeat</b> e clique para conectar.</li><li>Entre com o <b>mesmo login e senha do sistema Takeat</b>. Não existe chave ou código para copiar.</li><li>Confira as permissões e autorize a leitura dos dados da sua loja.</li><li>Volte para a conversa e confira se o conector aparece ligado nas ferramentas.</li></ol></div>
          <div class="callout info"><b class="t">Ninguém vai pedir a sua senha</b><p>Você digita o login só na tela da própria Takeat. Monitor nenhum precisa dela para te ajudar.</p></div>`
-      : `<div class="card"><div class="tag">Sem sistema Takeat · os dados do seu negócio</div><ol class="steps"><li>Separe o <b>relatório de vendas</b> que você baixou do seu sistema, do app de delivery ou da maquininha. O que baixar está na etapa 0.2.</li><li>Abra o arquivo e confira se tem a <b>data</b>, o <b>valor vendido</b> e o <b>número de pedidos</b>.</li><li>Apague colunas com dado pessoal de cliente: nome, telefone, CPF e endereço.</li><li>No Claude, abra uma conversa nova e <b>anexe o arquivo</b> pelo botão de mais, ao lado da caixa de mensagem.</li></ol></div>
+      : `<div class="card"><div class="tag">Sem sistema Takeat · os dados do seu negócio</div><ol class="steps"><li>Separe o <b>relatório de vendas</b> que você baixou do seu sistema, do app de delivery ou da maquininha. O que baixar está na etapa 0.1.</li><li>Abra o arquivo e confira se tem a <b>data</b>, o <b>valor vendido</b> e o <b>número de pedidos</b>.</li><li>Apague colunas com dado pessoal de cliente: nome, telefone, CPF e endereço.</li><li>No Claude, abra uma conversa nova e <b>anexe o arquivo</b> pelo botão de mais, ao lado da caixa de mensagem.</li></ol></div>
          <div class="callout info"><b class="t">Mesmo caminho, outra fonte</b><p>O conector busca o dado sozinho. O arquivo você anexa. Daqui para frente, as etapas são as mesmas para todo mundo.</p></div>
          <div class="callout warning"><b class="t">Não conseguiu baixar os seus dados?</b><p>Peça ajuda no botão no fim desta página. Um monitor te passa uma planilha de exemplo para você não ficar parado.</p></div>`;
   },
